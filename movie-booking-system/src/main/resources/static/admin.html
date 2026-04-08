@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Dashboard</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="assets/css/styles.css" />
+</head>
+<body class="bg-[#0a0a0f] text-white min-h-screen">
+  <header class="sticky top-0 z-40 backdrop-blur-xl bg-black/25 border-b border-white/10">
+    <div class="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
+      <div>
+        <p class="text-xs uppercase tracking-[0.28em] text-white/45">Dashboard</p>
+        <h1 class="text-2xl font-semibold tracking-tight">Admin Panel</h1>
+      </div>
+      <a href="index.html" class="nav-pill">← Home</a>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-6 py-8 space-y-8">
+    <section class="grid md:grid-cols-2 xl:grid-cols-4 gap-4">
+      <div class="stat-card"><p class="stat-label">Movies</p><p id="moviesCount" class="stat-value">0</p></div>
+      <div class="stat-card"><p class="stat-label">Schedules</p><p id="schedulesCount" class="stat-value">0</p></div>
+      <div class="stat-card"><p class="stat-label">Seats</p><p id="seatsCount" class="stat-value">0</p></div>
+      <div class="stat-card"><p class="stat-label">Bookings</p><p id="bookingsCount" class="stat-value">0</p></div>
+    </section>
+
+    <section class="grid xl:grid-cols-2 gap-8">
+      <div class="glass-panel p-6">
+        <div class="section-head">
+          <div>
+            <p class="section-kicker">Manage</p>
+            <h2 class="section-title">Movies</h2>
+          </div>
+        </div>
+        <div id="adminMovies" class="space-y-4"></div>
+      </div>
+
+      <div class="glass-panel p-6">
+        <div class="section-head">
+          <div>
+            <p class="section-kicker">Manage</p>
+            <h2 class="section-title">Schedules</h2>
+          </div>
+        </div>
+        <div id="adminSchedules" class="space-y-4"></div>
+      </div>
+
+      <div class="glass-panel p-6">
+        <div class="section-head">
+          <div>
+            <p class="section-kicker">Manage</p>
+            <h2 class="section-title">Seats</h2>
+          </div>
+        </div>
+        <div id="adminSeats" class="space-y-4"></div>
+      </div>
+
+      <div class="glass-panel p-6">
+        <div class="section-head">
+          <div>
+            <p class="section-kicker">Manage</p>
+            <h2 class="section-title">Bookings</h2>
+          </div>
+        </div>
+        <div id="adminBookings" class="space-y-4"></div>
+      </div>
+    </section>
+  </main>
+
+  <div id="toastContainer" class="fixed top-5 right-5 z-[100] space-y-3"></div>
+
+  <script type="module" src="assets/js/admin.js"></script>
+</body>
+</html>

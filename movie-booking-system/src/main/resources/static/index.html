@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Movie Booking System</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            base: "#0a0a0f",
+            surface: "#12121a",
+            surface2: "#181823",
+            borderSoft: "rgba(255,255,255,0.08)",
+            accent: "#7c3aed",
+            accentSoft: "#a78bfa",
+            gold: "#d4a017"
+          },
+          boxShadow: {
+            glow: "0 0 0 1px rgba(255,255,255,0.04), 0 10px 30px rgba(0,0,0,0.35)",
+            purple: "0 10px 40px rgba(124,58,237,0.25)"
+          },
+          backgroundImage: {
+            heroGlow:
+              "radial-gradient(circle at top left, rgba(124,58,237,0.22), transparent 30%), radial-gradient(circle at top right, rgba(212,160,23,0.12), transparent 20%)"
+          }
+        }
+      }
+    };
+  </script>
+  <link rel="stylesheet" href="assets/css/styles.css" />
+</head>
+<body class="bg-base text-white min-h-screen">
+  <div class="fixed inset-0 bg-heroGlow pointer-events-none"></div>
+
+  <header class="sticky top-0 z-40 backdrop-blur-xl bg-black/25 border-b border-white/10">
+    <div class="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
+      <a href="index.html" class="flex items-center gap-3">
+        <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-accent to-fuchsia-500 shadow-purple flex items-center justify-center font-bold text-lg">
+          🎬
+        </div>
+        <div>
+          <p class="text-xs uppercase tracking-[0.28em] text-white/50">Premium Cinema</p>
+          <h1 class="text-lg font-semibold tracking-tight">Movie Booking System</h1>
+        </div>
+      </a>
+
+      <nav class="flex items-center gap-3">
+        <a href="booking-history.html" class="nav-pill">Booking History</a>
+        <a href="admin.html" class="nav-pill">Admin</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="relative z-10">
+    <section class="max-w-7xl mx-auto px-6 pt-10 pb-8">
+      <div class="grid lg:grid-cols-[1.15fr_0.85fr] gap-8 items-center">
+        <div>
+          <p class="text-sm uppercase tracking-[0.35em] text-accentSoft/80 mb-4">Now Showing</p>
+          <h2 class="text-4xl md:text-6xl font-semibold tracking-[-0.04em] leading-none max-w-3xl">
+            Book your next <span class="text-transparent bg-clip-text bg-gradient-to-r from-white via-accentSoft to-gold">cinematic experience</span>
+          </h2>
+          <p class="mt-5 text-white/65 max-w-2xl text-lg leading-8">
+            Browse active movies, explore schedules, choose your seats, and confirm your booking in a polished dark-first experience.
+          </p>
+
+          <div class="mt-8 flex flex-wrap gap-3">
+            <button id="refreshMoviesBtn" class="primary-btn">Refresh Movies</button>
+            <a href="#moviesSection" class="secondary-btn">Browse Collection</a>
+          </div>
+
+          <div class="mt-10 grid sm:grid-cols-3 gap-4 max-w-3xl">
+            <div class="stat-card">
+              <p class="stat-label">Experience</p>
+              <p class="stat-value">Premium UI</p>
+            </div>
+            <div class="stat-card">
+              <p class="stat-label">Style</p>
+              <p class="stat-value">Dark Cinematic</p>
+            </div>
+            <div class="stat-card">
+              <p class="stat-label">Ready</p>
+              <p class="stat-value">Spring Boot API</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="glass-panel p-5 md:p-6">
+          <div class="flex items-center justify-between mb-4">
+            <div>
+              <p class="text-xs uppercase tracking-[0.28em] text-white/45">Discover</p>
+              <h3 class="text-2xl font-semibold tracking-tight">Movie Finder</h3>
+            </div>
+            <span class="inline-flex px-3 py-1 rounded-full bg-accent/15 text-accentSoft text-xs border border-accent/25">Live</span>
+          </div>
+
+          <div class="space-y-4">
+            <div>
+              <label for="movieSearch" class="field-label">Search title / text</label>
+              <input id="movieSearch" type="text" placeholder="Search active movies..." class="field-input" />
+            </div>
+
+            <div class="rounded-3xl border border-white/10 bg-white/[0.03] p-4">
+              <p class="text-sm text-white/70 leading-7">
+                Browse active movies from your backend using
+                <span class="font-medium text-white">GET /api/movies/active</span>.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="moviesSection" class="max-w-7xl mx-auto px-6 pb-16">
+      <div class="flex items-center justify-between gap-4 mb-6">
+        <div>
+          <p class="text-xs uppercase tracking-[0.25em] text-white/45">Collection</p>
+          <h3 class="text-2xl md:text-3xl font-semibold tracking-tight">Active Movies</h3>
+        </div>
+        <div id="moviesMeta" class="text-sm text-white/45"></div>
+      </div>
+
+      <div id="moviesGrid" class="grid sm:grid-cols-2 xl:grid-cols-3 gap-6"></div>
+    </section>
+  </main>
+
+  <div id="toastContainer" class="fixed top-5 right-5 z-[100] space-y-3"></div>
+
+  <script type="module" src="assets/js/movies.js"></script>
+</body>
+</html>

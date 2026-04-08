@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Movie Details</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            base: "#0a0a0f",
+            surface: "#12121a",
+            surface2: "#181823",
+            accent: "#7c3aed",
+            accentSoft: "#a78bfa",
+            gold: "#d4a017"
+          }
+        }
+      }
+    };
+  </script>
+  <link rel="stylesheet" href="assets/css/styles.css" />
+</head>
+<body class="bg-base text-white min-h-screen">
+  <div class="fixed inset-0 hero-mesh pointer-events-none"></div>
+
+  <header class="sticky top-0 z-40 backdrop-blur-xl bg-black/25 border-b border-white/10">
+    <div class="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
+      <a href="index.html" class="nav-pill">← Back to Movies</a>
+      <a href="booking-history.html" class="nav-pill">Booking History</a>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-6 py-8 space-y-8">
+    <section id="movieDetails" class="glass-panel p-6 md:p-8"></section>
+
+    <section class="glass-panel p-6 md:p-8">
+      <div class="flex items-center justify-between gap-4 mb-6">
+        <div>
+          <p class="text-xs uppercase tracking-[0.28em] text-white/45">Showtimes</p>
+          <h2 class="text-2xl font-semibold tracking-tight">Available Schedules</h2>
+        </div>
+      </div>
+
+      <div id="scheduleList" class="grid lg:grid-cols-2 gap-5"></div>
+    </section>
+
+    <section class="grid xl:grid-cols-[1.2fr_0.8fr] gap-8">
+      <div class="glass-panel p-6 md:p-8">
+        <div class="mb-6">
+          <p class="text-xs uppercase tracking-[0.28em] text-white/45">Seats</p>
+          <h2 class="text-2xl font-semibold tracking-tight">Seat Selection</h2>
+        </div>
+
+        <div id="seatSelectionNotice" class="mb-5 text-sm text-white/60">
+          Select a schedule first to load active seats.
+        </div>
+
+        <div id="seats" class="seat-grid"></div>
+
+        <div class="mt-6 flex items-center gap-4 text-sm text-white/60">
+          <div class="flex items-center gap-2"><span class="legend-box bg-white/10"></span> Available</div>
+          <div class="flex items-center gap-2"><span class="legend-box bg-accent/30 border border-accent/60"></span> Selected</div>
+          <div class="flex items-center gap-2"><span class="legend-box bg-white/5 opacity-40"></span> Booked</div>
+        </div>
+      </div>
+
+      <aside class="glass-panel p-6 md:p-8">
+        <div class="mb-6">
+          <p class="text-xs uppercase tracking-[0.28em] text-white/45">Checkout</p>
+          <h2 class="text-2xl font-semibold tracking-tight">Booking Form</h2>
+        </div>
+
+        <form id="bookingForm" class="space-y-4">
+          <div>
+            <label class="field-label">Customer Name</label>
+            <input id="customerName" class="field-input" type="text" placeholder="Enter full name" />
+          </div>
+
+          <div>
+            <label class="field-label">Email</label>
+            <input id="customerEmail" class="field-input" type="email" placeholder="Enter email address" />
+          </div>
+
+          <div class="summary-card">
+            <div class="summary-row">
+              <span>Selected Schedule</span>
+              <span id="selectedScheduleText">None</span>
+            </div>
+            <div class="summary-row">
+              <span>Selected Seats</span>
+              <span id="selectedSeatsText">0</span>
+            </div>
+          </div>
+
+          <button id="bookBtn" type="submit" class="primary-btn w-full">
+            Confirm Booking
+          </button>
+        </form>
+      </aside>
+    </section>
+  </main>
+
+  <div id="toastContainer" class="fixed top-5 right-5 z-[100] space-y-3"></div>
+
+  <script type="module" src="assets/js/schedules.js"></script>
+</body>
+</html>

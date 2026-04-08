@@ -1,0 +1,32 @@
+package com.nathaniel.movie_booking_system.repository;
+
+import java.util.List;
+
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.stereotype.Repository;
+
+import com.nathaniel.movie_booking_system.entity.Booking;
+import com.nathaniel.movie_booking_system.enums.BookingStatus;
+
+@Repository
+public interface BookingRepository extends JpaRepository<Booking, Long> {
+
+    @Query("SELECT b FROM Booking b " +
+           "JOIN FETCH b.schedule s " +
+           "JOIN FETCH s.movie " +
+           "JOIN FETCH b.seat " +
+           "ORDER BY b.bookedAt DESC")
+    List<Booking> findAllWithDetails();
+
+    boolean existsByScheduleId(Long id);
+
+    List<Booking> getBookingsByCustomerEmail(String customerEmail);
+
+    List<Booking> getBookingsByScheduleId(Long scheduleId);
+
+    @Query("SELECT b.seat.id FROM Booking b WHERE b.schedule.id = :scheduleId")
+    List<Long> getBookedSeatIdsByScheduleId(Long scheduleId);
+
+    boolean existsByIdAndStatus(Long id, BookingStatus status);
+}
