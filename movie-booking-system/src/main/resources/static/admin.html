@@ -1,76 +1,193 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Admin Dashboard</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="stylesheet" href="assets/css/styles.css" />
-</head>
-<body class="bg-[#0a0a0f] text-white min-h-screen">
-  <header class="sticky top-0 z-40 backdrop-blur-xl bg-black/25 border-b border-white/10">
-    <div class="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
-      <div>
-        <p class="text-xs uppercase tracking-[0.28em] text-white/45">Dashboard</p>
-        <h1 class="text-2xl font-semibold tracking-tight">Admin Panel</h1>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Admin Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="assets/css/styles.css" />
+  </head>
+  <body class="bg-[#0a0a0f] text-white min-h-screen">
+    <header
+      class="sticky top-0 z-40 backdrop-blur-xl bg-black/25 border-b border-white/10">
+      <div
+        class="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
+        <div>
+          <p class="text-xs uppercase tracking-[0.28em] text-white/45">
+            Dashboard
+          </p>
+          <h1 class="text-2xl font-semibold tracking-tight">Admin Panel</h1>
+        </div>
+        <a href="index.html" class="nav-pill">← Home</a>
       </div>
-      <a href="index.html" class="nav-pill">← Home</a>
-    </div>
-  </header>
+    </header>
 
-  <main class="max-w-7xl mx-auto px-6 py-8 space-y-8">
-    <section class="grid md:grid-cols-2 xl:grid-cols-4 gap-4">
-      <div class="stat-card"><p class="stat-label">Movies</p><p id="moviesCount" class="stat-value">0</p></div>
-      <div class="stat-card"><p class="stat-label">Schedules</p><p id="schedulesCount" class="stat-value">0</p></div>
-      <div class="stat-card"><p class="stat-label">Seats</p><p id="seatsCount" class="stat-value">0</p></div>
-      <div class="stat-card"><p class="stat-label">Bookings</p><p id="bookingsCount" class="stat-value">0</p></div>
-    </section>
+    <main class="max-w-7xl mx-auto px-6 py-8 space-y-8">
+      <section class="grid md:grid-cols-2 xl:grid-cols-4 gap-4">
+        <div class="stat-card">
+          <p class="stat-label">Movies</p>
+          <p id="moviesCount" class="stat-value">0</p>
+        </div>
+        <div class="stat-card">
+          <p class="stat-label">Schedules</p>
+          <p id="schedulesCount" class="stat-value">0</p>
+        </div>
+        <div class="stat-card">
+          <p class="stat-label">Seats</p>
+          <p id="seatsCount" class="stat-value">0</p>
+        </div>
+        <div class="stat-card">
+          <p class="stat-label">Bookings</p>
+          <p id="bookingsCount" class="stat-value">0</p>
+        </div>
+      </section>
 
-    <section class="grid xl:grid-cols-2 gap-8">
-      <div class="glass-panel p-6">
+      <section class="glass-panel p-6">
         <div class="section-head">
           <div>
             <p class="section-kicker">Manage</p>
             <h2 class="section-title">Movies</h2>
           </div>
         </div>
-        <div id="adminMovies" class="space-y-4"></div>
-      </div>
 
-      <div class="glass-panel p-6">
-        <div class="section-head">
-          <div>
-            <p class="section-kicker">Manage</p>
-            <h2 class="section-title">Schedules</h2>
+        <div class="grid xl:grid-cols-[420px_1fr] gap-6">
+          <!-- Form -->
+          <div
+            class="rounded-[24px] border border-white/10 bg-white/[0.04] p-5">
+            <div class="flex items-center justify-between gap-3 mb-5">
+              <div>
+                <p class="text-xs uppercase tracking-[0.22em] text-white/40">
+                  Movie Form
+                </p>
+                <h3
+                  id="movieFormTitle"
+                  class="text-xl font-semibold tracking-tight mt-2">
+                  Add Movie
+                </h3>
+              </div>
+              <span id="movieFormModeBadge" class="status-badge status-active"
+                >Create</span
+              >
+            </div>
+
+            <form id="movieForm" class="space-y-4">
+              <input type="hidden" id="movieId" />
+
+              <div>
+                <label class="field-label">Title</label>
+                <input
+                  id="movieTitle"
+                  class="field-input"
+                  type="text"
+                  placeholder="Enter movie title" />
+              </div>
+
+              <div>
+                <label class="field-label">Description</label>
+                <textarea
+                  id="movieDescription"
+                  class="field-textarea min-h-[130px]"
+                  placeholder="Enter movie description"></textarea>
+              </div>
+
+              <!-- Optional fields: only keep these if your MovieRequest actually supports them -->
+              <div class="grid md:grid-cols-2 gap-4">
+                <div>
+                  <label class="field-label">Genre</label>
+                  <input
+                    id="movieGenre"
+                    class="field-input"
+                    type="text"
+                    placeholder="Action, Sci-Fi, Drama..." />
+                </div>
+
+                <div>
+                  <label class="field-label">Release Date</label>
+                  <input
+                    id="movieReleaseDate"
+                    class="field-input"
+                    type="date" />
+                </div>
+              </div>
+
+              <div>
+                <label class="field-label">Popularity</label>
+                <input
+                  id="moviePopularity"
+                  class="field-input"
+                  type="number"
+                  min="0"
+                  step="1"
+                  placeholder="Optional popularity score" />
+              </div>
+
+              <div class="flex flex-wrap gap-3 pt-2">
+                <button
+                  id="saveMovieBtn"
+                  type="submit"
+                  class="primary-btn flex-1">
+                  Save Movie
+                </button>
+                <button
+                  id="resetMovieFormBtn"
+                  type="button"
+                  class="secondary-btn">
+                  Reset
+                </button>
+              </div>
+            </form>
+          </div>
+
+          <!-- List -->
+          <div
+            class="rounded-[24px] border border-white/10 bg-white/[0.04] p-5">
+            <div
+              class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 mb-5">
+              <div>
+                <p class="text-xs uppercase tracking-[0.22em] text-white/40">
+                  Library
+                </p>
+                <h3 class="text-xl font-semibold tracking-tight mt-2">
+                  Movie Collection
+                </h3>
+              </div>
+
+              <div class="grid sm:grid-cols-3 gap-3 w-full lg:w-auto">
+                <input
+                  id="movieSearchInput"
+                  class="field-input"
+                  type="text"
+                  placeholder="Search movie..." />
+
+                <select id="movieSortBy" class="field-select">
+                  <option value="title-asc">Title A-Z</option>
+                  <option value="title-desc">Title Z-A</option>
+                  <option value="genre">Genre</option>
+                  <option value="releaseDate-desc">Newest Date</option>
+                  <option value="releaseDate-asc">Oldest Date</option>
+                  <option value="popularity-desc">Most Popular</option>
+                  <option value="popularity-asc">Least Popular</option>
+                  <option value="status">Status</option>
+                </select>
+
+                <select id="movieStatusFilter" class="field-select">
+                  <option value="all">All Status</option>
+                  <option value="active">Active Only</option>
+                  <option value="inactive">Inactive Only</option>
+                </select>
+              </div>
+            </div>
+
+            <div id="adminMovies" class="space-y-4"></div>
           </div>
         </div>
-        <div id="adminSchedules" class="space-y-4"></div>
-      </div>
+      </section>
+    </main>
 
-      <div class="glass-panel p-6">
-        <div class="section-head">
-          <div>
-            <p class="section-kicker">Manage</p>
-            <h2 class="section-title">Seats</h2>
-          </div>
-        </div>
-        <div id="adminSeats" class="space-y-4"></div>
-      </div>
+    <div
+      id="toastContainer"
+      class="fixed top-5 right-5 z-[100] space-y-3"></div>
 
-      <div class="glass-panel p-6">
-        <div class="section-head">
-          <div>
-            <p class="section-kicker">Manage</p>
-            <h2 class="section-title">Bookings</h2>
-          </div>
-        </div>
-        <div id="adminBookings" class="space-y-4"></div>
-      </div>
-    </section>
-  </main>
-
-  <div id="toastContainer" class="fixed top-5 right-5 z-[100] space-y-3"></div>
-
-  <script type="module" src="assets/js/admin.js"></script>
-</body>
+    <script type="module" src="assets/js/admin.js"></script>
+  </body>
 </html>
