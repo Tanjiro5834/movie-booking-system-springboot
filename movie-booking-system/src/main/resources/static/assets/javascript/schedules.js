@@ -8,9 +8,8 @@ import {
 } from "./ui.js";
 
 import { renderSeatMap } from "./seat-map.js";
-import { api } from "./api.js";
-import { parseDurationToMinutes, formatRuntime } from "./format.js"; // Add
-import { filterBookableSchedules } from "./schedules-util.js"; // Add
+import { parseDurationToMinutes, formatRuntime } from "./format.js";
+import { filterBookableSchedules } from "./schedules-util.js";
 
 const params = new URLSearchParams(window.location.search);
 const movieId = params.get("id");
@@ -41,31 +40,8 @@ function getSeatLabel(seat) {
   return `${row}${number}`;
 }
 
-function parseDurationToMinutes(duration) {
-  if (!duration) return 0;
-  if (typeof duration === "number") return Math.round(duration / 60);
-
-  const str = String(duration).trim();
-  if (/^\d+$/.test(str)) return Math.round(Number(str) / 60);
-
-  const match = /^PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+(?:\.\d+)?)S)?$/i.exec(str);
-  if (!match) return 0;
-
-  const hours = Number(match[1] || 0);
-  const minutes = Number(match[2] || 0);
-  const seconds = Number(match[3] || 0);
-  return Math.round(hours * 60 + minutes + seconds / 60);
-}
-
-function formatRuntime(minutes) {
-  const mins = Number(minutes) || 0;
-  if (mins <= 0) return "";
-  const hrs = Math.floor(mins / 60);
-  const rem = mins % 60;
-  if (hrs === 0) return `${rem}m`;
-  if (rem === 0) return `${hrs}h`;
-  return `${hrs}h ${rem}m`;
-}
+// ❌ DELETED the duplicate parseDurationToMinutes here
+// ❌ DELETED the duplicate formatRuntime here
 
 function renderMovieBannerDetails(container, movie) {
   const title = escapeHtml(movie?.title || "Untitled Movie");
@@ -82,7 +58,7 @@ function renderMovieBannerDetails(container, movie) {
 
   const posterHtml = posterUrl
     ? `<img src="${escapeHtml(posterUrl)}" alt="${title}" class="w-36 sm:w-44 aspect-[2/3] object-cover rounded-xl border border-[var(--border)] shrink-0" />`
-    : `<div class="w-36 sm:w-44 aspect-[2/3] rounded-xl border border-[var(--border)] bg-[var(--surface-muted)] flex items-center justify-center text-xs text-[var(--text-subtle)] shrink-0">No Poster</div>`;
+    : `<div class="w-36 sm:w-44 aspect-[2/3] rounded-xl border border-[var(--border)] bg-[var(--surface-muted)] flex items-center justify-center text-xs text-[var(--text-subtle)] shrink-0 text-center p-4">No Poster Available</div>`;
 
   const metaParts = [rating, genre, runtime]
     .filter(Boolean)
@@ -284,7 +260,7 @@ async function loadPageData() {
     const validSchedules = filterBookableSchedules(schedules);
     renderSchedules(validSchedules);
 
-    // NEW: Handle preselection from Quick Booking Bar
+    // Handle preselection from Quick Booking Bar
     const preselectId = params.get("scheduleId");
     if (preselectId) {
       const btn = scheduleList.querySelector(
@@ -294,7 +270,6 @@ async function loadPageData() {
         btn.click(); // Triggers the existing click handler to load seats
       }
     }
-    //renderSchedules(Array.isArray(schedules) ? schedules : []);
   } catch (error) {
     renderEmpty(movieDetails, "Unable to load movie details.");
     renderEmpty(scheduleList, "Unable to load showtimes.");
