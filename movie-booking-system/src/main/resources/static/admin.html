@@ -35,8 +35,49 @@
       </div>
     </header>
 
+    <section
+      id="adminLoginGate"
+      class="flex-1 flex items-center justify-center px-4 py-12"
+    >
+      <div class="sub-panel w-full max-w-sm p-6 space-y-4">
+        <div>
+          <p
+            class="text-xs font-semibold uppercase tracking-wider text-[var(--text-subtle)]"
+          >
+            Restricted
+          </p>
+          <h1 class="text-xl font-bold tracking-tight mt-1">Admin Sign In</h1>
+        </div>
+        <form id="adminLoginForm" class="space-y-3.5">
+          <div>
+            <label for="adminUsername" class="field-label">Username</label>
+            <input
+              id="adminUsername"
+              class="field-input"
+              type="text"
+              autocomplete="username"
+              required
+            />
+          </div>
+          <div>
+            <label for="adminPassword" class="field-label">Password</label>
+            <input
+              id="adminPassword"
+              class="field-input"
+              type="password"
+              autocomplete="current-password"
+              required
+            />
+          </div>
+          <p id="adminLoginError" class="text-xs text-red-500 hidden"></p>
+          <button type="submit" class="primary-btn w-full">Sign In</button>
+        </form>
+      </div>
+    </section>
+
     <main
-      class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6 sm:space-y-8"
+      id="adminContent"
+      class="hidden flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6 sm:space-y-8"
     >
       <section class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
         <div class="stat-card">

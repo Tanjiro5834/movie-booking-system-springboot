@@ -451,4 +451,52 @@ movieSearchInput?.addEventListener("input", renderMovies);
 movieSortBy?.addEventListener("change", renderMovies);
 movieStatusFilter?.addEventListener("change", renderMovies);
 
-loadMovies();
+const adminLoginGate = document.getElementById("adminLoginGate");
+const adminContent = document.getElementById("adminContent");
+const adminLoginForm = document.getElementById("adminLoginForm");
+const adminLoginError = document.getElementById("adminLoginError");
+
+function setAdminAuthenticated(isAuth) {
+  adminLoginGate?.classList.toggle("hidden", isAuth);
+  adminContent?.classList.toggle("hidden", !isAuth);
+}
+
+adminLoginForm?.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  adminLoginError?.classList.add("hidden");
+
+  const username = document.getElementById("adminUsername")?.value?.trim();
+  const password = document.getElementById("adminPassword")?.value ?? "";
+
+  try {
+    const res = await api.post("/api/auth/login", { username, password });
+    if (res?.authenticated && res?.role === "ROLE_ADMIN") {
+      setAdminAuthenticated(true);
+      await loadMovies();
+    } else {
+      throw new Error("Admin role required.");
+    }
+  } catch (error) {
+    if (adminLoginError) {
+      adminLoginError.textContent = "Invalid username or password.";
+      adminLoginError.classList.remove("hidden");
+    }
+    showToast(error.message || "Login failed.", "error");
+  }
+});
+
+async function initAdmin() {
+  try {
+    const me = await api.get("/api/auth/me");
+    if (me?.authenticated && me?.role === "ROLE_ADMIN") {
+      setAdminAuthenticated(true);
+      await loadMovies();
+      return;
+    }
+  } catch (_) {
+    // Fall through to login gate
+  }
+  setAdminAuthenticated(false);
+}
+
+initAdmin();

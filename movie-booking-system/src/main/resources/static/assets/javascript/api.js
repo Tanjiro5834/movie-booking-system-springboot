@@ -2,11 +2,12 @@ export const BASE_URL = "http://localhost:8080";
 
 async function request(path, options = {}) {
   const config = {
+    credentials: "same-origin",
     headers: {
       "Content-Type": "application/json",
-      ...(options.headers || {})
+      ...(options.headers || {}),
     },
-    ...options
+    ...options,
   };
 
   try {
@@ -38,22 +39,22 @@ export const api = {
   post(path, body) {
     return request(path, {
       method: "POST",
-      body: JSON.stringify(body)
+      body: JSON.stringify(body),
     });
   },
   put(path, body) {
     return request(path, {
       method: "PUT",
-      body: JSON.stringify(body)
+      body: JSON.stringify(body),
     });
   },
   patch(path, body) {
     return request(path, {
       method: "PATCH",
-      body: body ? JSON.stringify(body) : undefined
+      body: body ? JSON.stringify(body) : undefined,
     });
   },
   delete(path) {
     return request(path, { method: "DELETE" });
-  }
+  },
 };
