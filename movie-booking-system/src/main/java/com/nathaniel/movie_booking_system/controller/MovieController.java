@@ -3,6 +3,8 @@ package com.nathaniel.movie_booking_system.controller;
 import com.nathaniel.movie_booking_system.dto.request.MovieRequest;
 import com.nathaniel.movie_booking_system.dto.response.MovieResponse;
 import com.nathaniel.movie_booking_system.service.MovieService;
+
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -33,12 +35,12 @@ public class MovieController {
     }
 
     @PostMapping
-    public ResponseEntity<MovieResponse> createMovie(@RequestBody MovieRequest request) {
+    public ResponseEntity<MovieResponse> createMovie(@Valid @RequestBody MovieRequest request) {
         return new ResponseEntity<>(movieService.createMovie(request), HttpStatus.CREATED);
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<MovieResponse> updateMovie(@PathVariable Long id, @RequestBody MovieRequest request) {
+    public ResponseEntity<MovieResponse> updateMovie(@PathVariable Long id, @Valid @RequestBody MovieRequest request) {
         return ResponseEntity.ok(movieService.updateMovie(id, request));
     }
 

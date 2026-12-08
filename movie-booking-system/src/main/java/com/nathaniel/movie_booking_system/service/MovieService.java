@@ -35,6 +35,7 @@ public class MovieService {
                 .collect(Collectors.toList());
     }
 
+    @Transactional
     public MovieResponse createMovie(MovieRequest request) {
         if (movieRepository.existsByTitleIgnoreCase(request.getTitle())) {
             throw new IllegalStateException("Movie already exists");
@@ -58,6 +59,11 @@ public class MovieService {
     public MovieResponse updateMovie(Long id, MovieRequest request) {
         Movie movie = checkMovie(id);
 
+        if (request.getTitle() != null && !request.getTitle().equalsIgnoreCase(movie.getTitle()) &&
+                movieRepository.existsByTitleIgnoreCase(request.getTitle())) {
+            throw new IllegalStateException("Movie with title '" + request.getTitle() + "' already exists");
+        }
+
         movie.setTitle(request.getTitle());
         movie.setDescription(request.getDescription());
         movie.setDuration(request.getDuration());
@@ -67,6 +73,9 @@ public class MovieService {
         movie.setPosterUrl(request.getPosterUrl());
         movie.setActive(request.getActive());
 
+        if (request.getActive() != null)
+            movie.setActive(request.getActive());
+
         Movie updated = movieRepository.save(movie);
         return mapToResponse(updated);
     }
@@ -75,6 +84,7 @@ public class MovieService {
         return mapToResponse(checkMovie(id));
     }
 
+    @Transactional
     public void deleteMovie(Long id) {
         checkMovie(id);
 
@@ -86,14 +96,18 @@ public class MovieService {
         movieRepository.deleteById(id);
     }
 
+    @Transactional
     public void deactivateMovie(Long id) {
         Movie movie = checkMovie(id);
         movie.setActive(false);
+        movieRepository.save(movie);
     }
 
+    @Transactional
     public void activateMovie(Long id) {
         Movie movie = checkMovie(id);
         movie.setActive(true);
+        movieRepository.save(movie);
     }
 
     private Movie checkMovie(Long id) {

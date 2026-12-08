@@ -1,0 +1,77 @@
+.sm-stage {
+  position: relative;
+  background: #282828;
+  border-radius: 12px;
+  padding: 16px;
+}
+.sm-screen {
+  width: 90%;
+  margin: 0 auto 12px;
+  padding: 6px;
+  text-align: center;
+  background: #5b5e66;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 600;
+  clip-path: polygon(0 0, 100% 0, 98% 100%, 2% 100%);
+}
+.sm-scroll {
+  overflow: auto;
+  padding-bottom: 8px;
+}
+#seatMapViewport {
+  --sm-zoom: 1;
+  --sm-size: calc(15px * var(--sm-zoom));
+  width: max-content;
+  margin: 0 auto;
+}
+.sm-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 4px;
+}
+.sm-label {
+  width: 20px;
+  flex-shrink: 0;
+  text-align: center;
+  border-radius: 4px;
+  background: #5b5e66;
+  color: #fff;
+  font-size: 10px;
+  font-weight: 700;
+}
+.sm-grid {
+  display: grid;
+  grid-template-columns: repeat(var(--cols), var(--sm-size));
+  gap: 4px;
+}
+.sm-seat {
+  width: var(--sm-size);
+  height: var(--sm-size);
+  padding: 0;
+  border: 0;
+  border-radius: 30%;
+  background: #dc6b30;
+  cursor: pointer;
+}
+.sm-seat:hover:not(:disabled) {
+  filter: brightness(1.2);
+}
+.sm-seat:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 1px;
+}
+.sm-seat.is-selected {
+  background: #77b26f;
+}
+.sm-seat:disabled {
+  background: #474a52;
+  cursor: not-allowed;
+}
+.sm-controls {
+  display: flex;
+  justify-content: flex-end;
+  gap: 6px;
+  margin-top: 8px;
+}

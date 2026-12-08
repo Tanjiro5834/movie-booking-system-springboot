@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Select Showtime &amp; Seats — CineReserve</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="assets/css/styles.css" />
+    <script type="module" src="assets/js/theme.js"></script>
+    <link rel="stylesheet" href="assets/css/seat-map.css" />
+  </head>
+  <body class="min-h-screen flex flex-col">
+    <header class="site-header">
+      <div
+        class="max-w-7xl mx-auto px-4 sm:px-6 py-3.5 flex items-center justify-between gap-3"
+      >
+        <a href="index.html" class="nav-pill">← All Movies</a>
+        <div class="flex items-center gap-2">
+          <a href="booking-history.html" class="nav-pill">My Bookings</a>
+          <button
+            type="button"
+            data-theme-toggle
+            class="theme-toggle"
+            aria-label="Toggle theme"
+          ></button>
+        </div>
+      </div>
+    </header>
+
+    <main
+      class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6 sm:space-y-8"
+    >
+      <section id="movieDetails" class="panel p-5 sm:p-8"></section>
+
+      <section class="panel p-5 sm:p-8">
+        <div class="mb-5">
+          <p
+            class="text-xs font-semibold uppercase tracking-wider text-[var(--text-subtle)]"
+          >
+            Step 1
+          </p>
+          <h2 class="text-xl sm:text-2xl font-bold tracking-tight mt-0.5">
+            Choose a Showtime
+          </h2>
+        </div>
+        <div
+          id="scheduleList"
+          class="grid grid-cols-1 md:grid-cols-2 gap-4"
+        ></div>
+      </section>
+
+      <section
+        class="grid lg:grid-cols-[1.2fr_0.8fr] gap-6 sm:gap-8 items-start"
+      >
+        <div class="panel p-5 sm:p-8">
+          <div class="flex items-start justify-between gap-3 mb-4">
+            <div>
+              <p
+                class="text-xs font-semibold uppercase tracking-wider text-[var(--text-subtle)]"
+              >
+                Step 2
+              </p>
+              <h2 class="text-xl sm:text-2xl font-bold tracking-tight mt-0.5">
+                Select Your Seats
+              </h2>
+            </div>
+
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button
+                type="button"
+                id="seatZoomOutBtn"
+                class="seat-zoom-btn"
+                title="Zoom out"
+                aria-label="Zoom out"
+              >
+                −
+              </button>
+              <button
+                type="button"
+                id="seatZoomResetBtn"
+                class="seat-zoom-btn"
+                title="Reset zoom"
+                aria-label="Reset zoom"
+              >
+                ↺
+              </button>
+              <button
+                type="button"
+                id="seatZoomInBtn"
+                class="seat-zoom-btn"
+                title="Zoom in"
+                aria-label="Zoom in"
+              >
+                +
+              </button>
+            </div>
+          </div>
+
+          <div
+            id="seatSelectionNotice"
+            class="mb-4 text-sm text-[var(--text-muted)]"
+          >
+            Pick a showtime above to view available seats.
+          </div>
+
+          <div class="sm-stage">
+            <div class="sm-screen">Cinema Screen</div>
+            <div class="sm-scroll">
+              <div id="seatMapViewport"><div id="seats"></div></div>
+            </div>
+            <div class="sm-controls">
+              <button
+                type="button"
+                id="seatZoomResetBtn"
+                class="seat-zoom-btn"
+                aria-label="Reset zoom"
+              >
+                ↺
+              </button>
+              <button
+                type="button"
+                id="seatZoomInBtn"
+                class="seat-zoom-btn"
+                aria-label="Zoom in"
+              >
+                +
+              </button>
+              <button
+                type="button"
+                id="seatZoomOutBtn"
+                class="seat-zoom-btn"
+                aria-label="Zoom out"
+              >
+                −
+              </button>
+            </div>
+          </div>
+
+          <div
+            class="mt-5 pt-4 border-t border-[var(--border)] flex flex-wrap items-center gap-5 text-xs sm:text-sm text-[var(--text-muted)]"
+          >
+            <div class="flex items-center gap-2">
+              <span class="legend-box bg-[#ea580c]"></span> Available
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="legend-box bg-[#16a34a]"></span> Your Selection
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="legend-box bg-[#4b5563] opacity-65"></span>
+              Unavailable
+            </div>
+          </div>
+        </div>
+
+        <aside class="panel p-5 sm:p-8 lg:sticky lg:top-20">
+          <div class="mb-5">
+            <p
+              class="text-xs font-semibold uppercase tracking-wider text-[var(--text-subtle)]"
+            >
+              Step 3
+            </p>
+            <h2 class="text-xl sm:text-2xl font-bold tracking-tight mt-0.5">
+              Guest Details
+            </h2>
+          </div>
+
+          <form id="bookingForm" class="space-y-4">
+            <div>
+              <label for="customerName" class="field-label">Full Name</label>
+              <input
+                id="customerName"
+                class="field-input"
+                type="text"
+                placeholder="Juan Dela Cruz"
+                required
+              />
+            </div>
+
+            <div>
+              <label for="customerEmail" class="field-label"
+                >Email Address</label
+              >
+              <input
+                id="customerEmail"
+                class="field-input"
+                type="email"
+                placeholder="you@example.com"
+                required
+              />
+            </div>
+
+            <div class="summary-card">
+              <div class="summary-row">
+                <span>Showtime</span>
+                <span
+                  id="selectedScheduleText"
+                  class="font-semibold text-[var(--text)]"
+                  >Not selected</span
+                >
+              </div>
+              <div class="summary-row">
+                <span>Seats</span>
+                <span
+                  id="selectedSeatsText"
+                  class="font-semibold text-[var(--text)]"
+                  >0</span
+                >
+              </div>
+            </div>
+
+            <button id="bookBtn" type="submit" class="primary-btn w-full">
+              Complete Reservation
+            </button>
+          </form>
+        </aside>
+      </section>
+    </main>
+
+    <div
+      id="toastContainer"
+      class="fixed bottom-4 right-4 sm:top-5 sm:bottom-auto z-[100] space-y-2.5"
+    ></div>
+
+    <script type="module" src="assets/javascript/schedules.js"></script>
+  </body>
+</html>

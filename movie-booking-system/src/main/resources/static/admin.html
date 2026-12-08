@@ -3,33 +3,48 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Admin Dashboard</title>
+    <title>Cinema Management — CineReserve</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="assets/css/styles.css" />
+    <script type="module" src="assets/javascript/theme.js"></script>
   </head>
-  <body class="bg-[#0a0a0f] text-white min-h-screen">
-    <header
-      class="sticky top-0 z-40 backdrop-blur-xl bg-black/25 border-b border-white/10">
+  <body class="min-h-screen flex flex-col">
+    <header class="site-header">
       <div
-        class="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
+        class="max-w-7xl mx-auto px-4 sm:px-6 py-3.5 flex items-center justify-between gap-3"
+      >
         <div>
-          <p class="text-xs uppercase tracking-[0.28em] text-white/45">
-            Dashboard
-          </p>
-          <h1 class="text-2xl font-semibold tracking-tight">Admin Panel</h1>
+          <span
+            class="font-display font-bold text-base sm:text-lg tracking-tight block"
+          >
+            Cinema Management
+          </span>
+          <span class="text-[11px] text-[var(--text-subtle)] hidden sm:block">
+            Movies, Showtimes &amp; Reservations
+          </span>
         </div>
-        <a href="index.html" class="nav-pill">← Home</a>
+        <div class="flex items-center gap-2">
+          <a href="index.html" class="nav-pill">← View Site</a>
+          <button
+            type="button"
+            data-theme-toggle
+            class="theme-toggle"
+            aria-label="Toggle theme"
+          ></button>
+        </div>
       </div>
     </header>
 
-    <main class="max-w-7xl mx-auto px-6 py-8 space-y-8">
-      <section class="grid md:grid-cols-2 xl:grid-cols-4 gap-4">
+    <main
+      class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6 sm:space-y-8"
+    >
+      <section class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
         <div class="stat-card">
           <p class="stat-label">Movies</p>
           <p id="moviesCount" class="stat-value">0</p>
         </div>
         <div class="stat-card">
-          <p class="stat-label">Schedules</p>
+          <p class="stat-label">Showtimes</p>
           <p id="schedulesCount" class="stat-value">0</p>
         </div>
         <div class="stat-card">
@@ -42,31 +57,27 @@
         </div>
       </section>
 
-      <section class="glass-panel p-6">
-        <div class="section-head">
-          <div>
-            <p class="section-kicker">Manage</p>
-            <h2 class="section-title">Movies</h2>
-          </div>
+      <section class="panel p-5 sm:p-8">
+        <div class="mb-6">
+          <p
+            class="text-xs font-semibold uppercase tracking-wider text-[var(--text-subtle)]"
+          >
+            Catalog
+          </p>
+          <h2 class="text-xl sm:text-2xl font-bold tracking-tight mt-0.5">
+            Movies
+          </h2>
         </div>
 
-        <div class="grid xl:grid-cols-[420px_1fr] gap-6">
+        <div class="grid xl:grid-cols-[400px_1fr] gap-6 items-start">
           <!-- Form -->
-          <div
-            class="rounded-[24px] border border-white/10 bg-white/[0.04] p-5">
+          <div class="sub-panel p-5">
             <div class="flex items-center justify-between gap-3 mb-5">
-              <div>
-                <p class="text-xs uppercase tracking-[0.22em] text-white/40">
-                  Movie Form
-                </p>
-                <h3
-                  id="movieFormTitle"
-                  class="text-xl font-semibold tracking-tight mt-2">
-                  Add Movie
-                </h3>
-              </div>
+              <h3 id="movieFormTitle" class="text-lg font-bold tracking-tight">
+                Add Movie
+              </h3>
               <span id="movieFormModeBadge" class="status-badge status-active"
-                >Create</span
+                >New</span
               >
             </div>
 
@@ -74,111 +85,163 @@
               <input type="hidden" id="movieId" />
 
               <div>
-                <label class="field-label">Title</label>
+                <label for="movieTitle" class="field-label">Title</label>
                 <input
                   id="movieTitle"
                   class="field-input"
                   type="text"
-                  placeholder="Enter movie title" />
+                  placeholder="Movie title"
+                  required
+                />
               </div>
 
               <div>
-                <label class="field-label">Description</label>
+                <label for="movieDescription" class="field-label"
+                  >Synopsis</label
+                >
                 <textarea
                   id="movieDescription"
-                  class="field-textarea min-h-[130px]"
-                  placeholder="Enter movie description"></textarea>
+                  class="field-textarea min-h-[100px]"
+                  placeholder="Short plot summary"
+                ></textarea>
               </div>
 
-              <!-- Optional fields: only keep these if your MovieRequest actually supports them -->
-              <div class="grid md:grid-cols-2 gap-4">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                 <div>
-                  <label class="field-label">Genre</label>
+                  <label for="movieDurationMinutes" class="field-label"
+                    >Running Time (mins)</label
+                  >
+                  <input
+                    id="movieDurationMinutes"
+                    class="field-input"
+                    type="number"
+                    min="1"
+                    max="600"
+                    step="1"
+                    placeholder="e.g. 135"
+                    required
+                  />
+                </div>
+
+                <div>
+                  <label for="movieRating" class="field-label">Rating</label>
+                  <select id="movieRating" class="field-select">
+                    <option value="">Select rating</option>
+                    <option value="G">G</option>
+                    <option value="PG">PG</option>
+                    <option value="PG-13">PG-13</option>
+                    <option value="R-13">R-13</option>
+                    <option value="R-16">R-16</option>
+                    <option value="R-18">R-18</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                <div>
+                  <label for="movieGenre" class="field-label">Genre</label>
                   <input
                     id="movieGenre"
                     class="field-input"
                     type="text"
-                    placeholder="Action, Sci-Fi, Drama..." />
+                    placeholder="Action, Sci-Fi, Drama..."
+                  />
                 </div>
 
                 <div>
-                  <label class="field-label">Release Date</label>
+                  <label for="movieReleaseDate" class="field-label"
+                    >Release Date</label
+                  >
                   <input
                     id="movieReleaseDate"
                     class="field-input"
-                    type="date" />
+                    type="date"
+                  />
                 </div>
               </div>
 
               <div>
-                <label class="field-label">Popularity</label>
+                <label for="moviePosterUrl" class="field-label"
+                  >Poster URL</label
+                >
                 <input
-                  id="moviePopularity"
+                  id="moviePosterUrl"
                   class="field-input"
-                  type="number"
-                  min="0"
-                  step="1"
-                  placeholder="Optional popularity score" />
+                  type="url"
+                  placeholder="https://example.com/poster.jpg"
+                />
               </div>
 
-              <div class="flex flex-wrap gap-3 pt-2">
+              <!-- Portrait Poster Preview (2:3) -->
+              <div
+                class="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-3 flex justify-center"
+              >
+                <div
+                  class="w-40 aspect-[2/3] rounded-lg bg-[var(--surface-muted)] flex items-center justify-center overflow-hidden border border-[var(--border)]"
+                >
+                  <img
+                    id="moviePosterPreview"
+                    src=""
+                    alt="Poster preview"
+                    class="w-full h-full object-cover hidden"
+                  />
+                  <span
+                    id="moviePosterPlaceholder"
+                    class="text-xs font-medium text-[var(--text-subtle)] px-3 text-center"
+                  >
+                    Portrait poster preview (2:3)
+                  </span>
+                </div>
+              </div>
+
+              <div class="flex flex-wrap gap-2.5 pt-2">
                 <button
                   id="saveMovieBtn"
                   type="submit"
-                  class="primary-btn flex-1">
+                  class="primary-btn flex-1"
+                >
                   Save Movie
                 </button>
                 <button
                   id="resetMovieFormBtn"
                   type="button"
-                  class="secondary-btn">
-                  Reset
+                  class="secondary-btn"
+                >
+                  Clear
                 </button>
               </div>
             </form>
           </div>
 
           <!-- List -->
-          <div
-            class="rounded-[24px] border border-white/10 bg-white/[0.04] p-5">
-            <div
-              class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 mb-5">
-              <div>
-                <p class="text-xs uppercase tracking-[0.22em] text-white/40">
-                  Library
-                </p>
-                <h3 class="text-xl font-semibold tracking-tight mt-2">
-                  Movie Collection
-                </h3>
-              </div>
+          <div class="space-y-4">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <input
+                id="movieSearchInput"
+                class="field-input"
+                type="search"
+                placeholder="Search title, genre, or rating..."
+              />
 
-              <div class="grid sm:grid-cols-3 gap-3 w-full lg:w-auto">
-                <input
-                  id="movieSearchInput"
-                  class="field-input"
-                  type="text"
-                  placeholder="Search movie..." />
+              <select id="movieSortBy" class="field-select">
+                <option value="title-asc">Title (A–Z)</option>
+                <option value="title-desc">Title (Z–A)</option>
+                <option value="genre">Genre</option>
+                <option value="duration-desc">Longest Runtime</option>
+                <option value="duration-asc">Shortest Runtime</option>
+                <option value="releaseDate-desc">Newest Release</option>
+                <option value="releaseDate-asc">Oldest Release</option>
+                <option value="status">Status</option>
+              </select>
 
-                <select id="movieSortBy" class="field-select">
-                  <option value="title-asc">Title A-Z</option>
-                  <option value="title-desc">Title Z-A</option>
-                  <option value="genre">Genre</option>
-                  <option value="releaseDate-desc">Newest Date</option>
-                  <option value="releaseDate-asc">Oldest Date</option>
-                  <option value="popularity-desc">Most Popular</option>
-                  <option value="popularity-asc">Least Popular</option>
-                  <option value="status">Status</option>
-                </select>
-
-                <select id="movieStatusFilter" class="field-select">
-                  <option value="all">All Status</option>
-                  <option value="active">Active Only</option>
-                  <option value="inactive">Inactive Only</option>
-                </select>
-              </div>
+              <select id="movieStatusFilter" class="field-select">
+                <option value="all">All Movies</option>
+                <option value="active">Now Showing</option>
+                <option value="inactive">Hidden</option>
+              </select>
             </div>
 
-            <div id="adminMovies" class="space-y-4"></div>
+            <div id="adminMovies" class="space-y-3.5"></div>
           </div>
         </div>
       </section>
@@ -186,8 +249,9 @@
 
     <div
       id="toastContainer"
-      class="fixed top-5 right-5 z-[100] space-y-3"></div>
+      class="fixed bottom-4 right-4 sm:top-5 sm:bottom-auto z-[100] space-y-2.5"
+    ></div>
 
-    <script type="module" src="assets/js/admin.js"></script>
+    <script type="module" src="assets/javascript/admin.js"></script>
   </body>
 </html>
