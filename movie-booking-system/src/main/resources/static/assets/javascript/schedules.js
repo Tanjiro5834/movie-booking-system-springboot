@@ -316,7 +316,7 @@ bookingForm?.addEventListener("submit", async (event) => {
 
   const bookingRequest = {
     customerName,
-    email: customerEmail,
+    customerEmail,
     scheduleId: Number(selectedScheduleId),
     seatIds: selectedSeatIds,
   };

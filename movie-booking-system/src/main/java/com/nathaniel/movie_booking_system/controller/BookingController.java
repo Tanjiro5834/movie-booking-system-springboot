@@ -49,7 +49,8 @@ public class BookingController {
     }
 
     @PatchMapping("/{id}/status")
-    public ResponseEntity<BookingResponse> updateStatus(@PathVariable Long id, @RequestBody BookingStatusUpdateRequest request) {
+    public ResponseEntity<BookingResponse> updateStatus(@PathVariable Long id,
+            @RequestBody BookingStatusUpdateRequest request) {
         return ResponseEntity.ok(bookingService.updateBookingStatus(id, request));
     }
 
@@ -63,5 +64,15 @@ public class BookingController {
     public ResponseEntity<Void> deleteBooking(@PathVariable Long id) {
         bookingService.deleteBooking(id);
         return ResponseEntity.noContent().build();
+    }
+
+    @ExceptionHandler(IllegalStateException.class)
+    public ResponseEntity<String> handleConflict(IllegalStateException ex) {
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(ex.getMessage());
+    }
+
+    @ExceptionHandler(IllegalArgumentException.class)
+    public ResponseEntity<String> handleBadRequest(IllegalArgumentException ex) {
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(ex.getMessage());
     }
 }

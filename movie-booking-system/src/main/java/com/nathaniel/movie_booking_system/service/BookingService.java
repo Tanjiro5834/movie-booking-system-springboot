@@ -1,37 +1,101 @@
 package com.nathaniel.movie_booking_system.service;
 
+import java.math.BigDecimal;
+import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import com.nathaniel.movie_booking_system.dto.request.BookingRequest;
 import com.nathaniel.movie_booking_system.dto.request.BookingStatusUpdateRequest;
 import com.nathaniel.movie_booking_system.dto.response.BookingResponse;
 import com.nathaniel.movie_booking_system.entity.Booking;
+import com.nathaniel.movie_booking_system.entity.Schedule;
+import com.nathaniel.movie_booking_system.entity.Seat;
 import com.nathaniel.movie_booking_system.enums.BookingStatus;
 import com.nathaniel.movie_booking_system.repository.BookingRepository;
+import com.nathaniel.movie_booking_system.repository.ScheduleRepository;
+import com.nathaniel.movie_booking_system.repository.SeatRepository;
 
 import lombok.RequiredArgsConstructor;
 
 @Service
 @RequiredArgsConstructor
 public class BookingService {
+
     private final BookingRepository bookingRepository;
+    private final ScheduleRepository scheduleRepository;
+    private final SeatRepository seatRepository;
 
+    @Transactional
     public BookingResponse createBooking(BookingRequest request) {
-        Booking newBooking = new Booking();
+        String email = request.resolvedEmail();
+        if (email == null || email.isBlank()) {
+            throw new IllegalArgumentException("Customer email is required.");
+        }
 
-        newBooking.setCustomerName(request.getCustomerName());
-        newBooking.setCustomerEmail(request.getCustomerEmail());
-        newBooking.setSchedule(request.getSchedule());
-        newBooking.setSeat(request.getSeat());
-        newBooking.setAmount(request.getAmount());
-        newBooking.setBookedAt(request.getBookedAt());
-        newBooking.setStatus(BookingStatus.CONFIRMED);
+        String customerName = request.getCustomerName() != null ? request.getCustomerName().trim() : "";
+        if (customerName.isBlank()) {
+            throw new IllegalArgumentException("Customer name is required.");
+        }
 
-        Booking saved = bookingRepository.save(newBooking);
-        return convertToResponse(saved);
+        Long targetScheduleId = request.getScheduleId() != null
+                ? request.getScheduleId()
+                : (request.getSchedule() != null ? request.getSchedule().getId() : null);
+        if (targetScheduleId == null) {
+            throw new IllegalArgumentException("Schedule ID is required.");
+        }
+
+        Schedule schedule = scheduleRepository.findByIdForUpdate(targetScheduleId)
+                .orElseThrow(() -> new IllegalArgumentException("Schedule not found"));
+
+        Set<Long> targetSeatIds = new LinkedHashSet<>();
+        if (request.getSeatIds() != null && !request.getSeatIds().isEmpty()) {
+            targetSeatIds.addAll(request.getSeatIds());
+        } else if (request.getSeat() != null && request.getSeat().getId() != null) {
+            targetSeatIds.add(request.getSeat().getId());
+        }
+
+        if (targetSeatIds.isEmpty()) {
+            throw new IllegalArgumentException("At least one seat ID is required.");
+        }
+
+        LocalDateTime now = request.getBookedAt() != null ? request.getBookedAt() : LocalDateTime.now();
+        BigDecimal seatPrice = schedule.getPrice() != null
+                ? schedule.getPrice()
+                : (request.getAmount() != null ? request.getAmount() : BigDecimal.ZERO);
+
+        List<Booking> savedBookings = new ArrayList<>();
+        for (Long seatId : targetSeatIds) {
+            Seat seat = seatRepository.findById(seatId)
+                    .orElseThrow(() -> new IllegalArgumentException("Seat not found with ID: " + seatId));
+
+            boolean alreadyBooked = bookingRepository.existsActiveBookingForSeat(
+                    schedule.getId(), seat.getId(), BookingStatus.CANCELLED);
+            if (alreadyBooked) {
+                throw new IllegalStateException(
+                        "Seat " + seat.getRow() + seat.getNumber() + " is already booked for this showtime.");
+            }
+
+            Booking newBooking = Booking.builder()
+                    .customerName(customerName)
+                    .customerEmail(email)
+                    .schedule(schedule)
+                    .seat(seat)
+                    .amount(seatPrice)
+                    .status(BookingStatus.CONFIRMED)
+                    .bookedAt(now)
+                    .build();
+
+            savedBookings.add(bookingRepository.save(newBooking));
+        }
+
+        return convertToResponse(savedBookings.get(0));
     }
 
     public BookingResponse getBookingById(Long id) {
@@ -61,21 +125,24 @@ public class BookingService {
     }
 
     public List<Long> getBookedSeatIdsByScheduleId(Long scheduleId) {
-        return bookingRepository.getBookedSeatIdsByScheduleId(scheduleId);
+        return bookingRepository.getBookedSeatIdsByScheduleId(scheduleId, BookingStatus.CANCELLED);
     }
 
+    @Transactional
     public BookingResponse updateBookingStatus(Long id, BookingStatusUpdateRequest request) {
         Booking booking = getBooking(id);
         booking.setStatus(request.getStatus());
         return convertToResponse(bookingRepository.save(booking));
     }
 
+    @Transactional
     public void cancelBooking(Long id) {
         Booking booking = getBooking(id);
         booking.setStatus(BookingStatus.CANCELLED);
         bookingRepository.save(booking);
     }
 
+    @Transactional
     public void deleteBooking(Long id) {
         Booking booking = getBooking(id);
         bookingRepository.delete(booking);
@@ -83,7 +150,7 @@ public class BookingService {
 
     public Booking getBooking(Long id) {
         return bookingRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Booking not found"));
+                .orElseThrow(() -> new IllegalArgumentException("Booking not found"));
     }
 
     private BookingResponse convertToResponse(Booking booking) {

@@ -13,6 +13,8 @@ import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 import lombok.*;
 
+import java.util.List;
+
 @Getter
 @Setter
 @NoArgsConstructor
@@ -28,6 +30,10 @@ public class BookingRequest {
     @Size(max = 150, message = "Customer email must not exceed 150 characters.")
     private String customerEmail;
 
+    private Long scheduleId;
+
+    private List<Long> seatIds;
+
     @NotNull(message = "Schedule is required.")
     private Schedule schedule;
 
@@ -42,4 +48,10 @@ public class BookingRequest {
     private LocalDateTime bookedAt;
 
     private Long bookingId;
+
+    public String resolvedEmail() {
+        return (customerEmail != null && !customerEmail.isBlank()
+                ? customerEmail.trim()
+                : (customerEmail != null ? customerEmail.trim() : null));
+    }
 }

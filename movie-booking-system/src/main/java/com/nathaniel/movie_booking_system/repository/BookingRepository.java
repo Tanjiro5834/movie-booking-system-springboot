@@ -3,6 +3,8 @@ package com.nathaniel.movie_booking_system.repository;
 import java.util.List;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
+
 import com.nathaniel.movie_booking_system.entity.Booking;
 import com.nathaniel.movie_booking_system.enums.BookingStatus;
 
@@ -21,8 +23,18 @@ public interface BookingRepository extends JpaRepository<Booking, Long> {
 
     List<Booking> getBookingsByScheduleId(Long scheduleId);
 
-    @Query("SELECT b.seat.id FROM Booking b WHERE b.schedule.id = :scheduleId")
-    List<Long> getBookedSeatIdsByScheduleId(Long scheduleId);
+    @Query("SELECT b.seat.id FROM Booking b " +
+            "WHERE b.schedule.id = :scheduleId AND b.status <> :cancelledStatus")
+    List<Long> getBookedSeatIdsByScheduleId(
+            @Param("scheduleId") Long scheduleId,
+            @Param("cancelledStatus") BookingStatus cancelledStatus);
+
+    @Query("SELECT COUNT(b) > 0 FROM Booking b " +
+            "WHERE b.schedule.id = :scheduleId AND b.seat.id = :seatId AND b.status <> :cancelledStatus")
+    boolean existsActiveBookingForSeat(
+            @Param("scheduleId") Long scheduleId,
+            @Param("seatId") Long seatId,
+            @Param("cancelledStatus") BookingStatus cancelledStatus);
 
     boolean existsByIdAndStatus(Long id, BookingStatus status);
 }

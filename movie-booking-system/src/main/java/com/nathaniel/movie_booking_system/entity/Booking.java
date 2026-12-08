@@ -9,7 +9,9 @@ import java.time.LocalDateTime;
 import com.nathaniel.movie_booking_system.enums.BookingStatus;
 
 @Entity
-@Table(name = "bookings")
+@Table(name = "bookings", uniqueConstraints = {
+        @UniqueConstraint(name = "uk_booking_schedule_seat", columnNames = { "schedule_id", "seat_id" })
+})
 @Getter
 @Setter
 @NoArgsConstructor

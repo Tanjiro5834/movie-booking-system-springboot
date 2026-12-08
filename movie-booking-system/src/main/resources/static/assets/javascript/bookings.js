@@ -1,5 +1,11 @@
 import { api } from "./api.js";
-import { renderEmpty, renderLoading, showToast, escapeHtml, getStatusClass } from "./ui.js";
+import {
+  renderEmpty,
+  renderLoading,
+  showToast,
+  escapeHtml,
+  getStatusClass,
+} from "./ui.js";
 
 const historyContainer = document.getElementById("history");
 const emailInput = document.getElementById("emailInput");
@@ -23,19 +29,18 @@ function bookingTemplate(booking) {
         <span class="status-badge ${getStatusClass(status)}">${escapeHtml(status)}</span>
       </div>
 
-      <div class="grid md:grid-cols-2 gap-4 mt-5 text-sm text-white/70">
-        <div class="rounded-2xl border border-white/8 bg-white/[0.03] p-4">
-          <p class="text-white/40 mb-2 uppercase tracking-[0.16em] text-[11px]">Customer</p>
+      <div class="grid md:grid-cols-2 gap-4 mt-5 text-sm text-[var(--text-muted)]">
+        <div class="rounded-2xl border border-[var(--border)] bg-[var(--surface-muted)] p-4">
+          <p class="text-[var(--text-subtle)] mb-2 uppercase tracking-[0.16em] text-[11px]">Customer</p>
           <p>${escapeHtml(booking?.customerName ?? "N/A")}</p>
-          <p class="mt-1">${escapeHtml(booking?.email ?? "N/A")}</p>
+          <p class="mt-1">${escapeHtml(booking?.customerEmail ?? booking?.email ?? "N/A")}</p>
         </div>
 
-        <div class="rounded-2xl border border-white/8 bg-white/[0.03] p-4">
-          <p class="text-white/40 mb-2 uppercase tracking-[0.16em] text-[11px]">Details</p>
-          <p>Schedule ID: ${escapeHtml(booking?.scheduleId ?? "N/A")}</p>
-          <p class="mt-1">Seats: ${escapeHtml(
-            Array.isArray(booking?.seatIds) ? booking.seatIds.join(", ") : "N/A"
-          )}</p>
+        <div class="rounded-2xl border border-[var(--border)] bg-[var(--surface-muted)] p-4">
+          <p class="text-[var(--text-subtle)] mb-2 uppercase tracking-[0.16em] text-[11px]">Details</p>
+          <p>${escapeHtml(booking?.movieTitle ?? "N/A")}</p>
+          <p class="mt-1">Seat: ${escapeHtml(booking?.seatLabel ?? "N/A")}</p>
+          <p class="mt-1">Amount: ₱${escapeHtml(Number(booking?.amount ?? 0).toFixed(2))}</p>
         </div>
       </div>
     </article>
@@ -50,10 +55,15 @@ async function loadHistoryByEmail(email) {
 
   try {
     renderLoading(historyContainer, "Loading booking history...");
-    const bookings = await api.get(`/api/bookings/customer?email=${encodeURIComponent(email)}`);
+    const bookings = await api.get(
+      `/api/bookings/customer?email=${encodeURIComponent(email)}`,
+    );
 
     if (!Array.isArray(bookings) || !bookings.length) {
-      return renderEmpty(historyContainer, "No booking history found for this email.");
+      return renderEmpty(
+        historyContainer,
+        "No booking history found for this email.",
+      );
     }
 
     historyContainer.innerHTML = bookings.map(bookingTemplate).join("");
