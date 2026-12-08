@@ -8,6 +8,9 @@ import {
 } from "./ui.js";
 
 import { renderSeatMap } from "./seat-map.js";
+import { api } from "./api.js";
+import { parseDurationToMinutes, formatRuntime } from "./format.js"; // Add
+import { filterBookableSchedules } from "./schedules-util.js"; // Add
 
 const params = new URLSearchParams(window.location.search);
 const movieId = params.get("id");
@@ -277,7 +280,21 @@ async function loadPageData() {
     ]);
 
     renderMovieBannerDetails(movieDetails, movie);
-    renderSchedules(Array.isArray(schedules) ? schedules : []);
+
+    const validSchedules = filterBookableSchedules(schedules);
+    renderSchedules(validSchedules);
+
+    // NEW: Handle preselection from Quick Booking Bar
+    const preselectId = params.get("scheduleId");
+    if (preselectId) {
+      const btn = scheduleList.querySelector(
+        `.schedule-select-btn[data-schedule-id="${CSS.escape(preselectId)}"]`,
+      );
+      if (btn) {
+        btn.click(); // Triggers the existing click handler to load seats
+      }
+    }
+    //renderSchedules(Array.isArray(schedules) ? schedules : []);
   } catch (error) {
     renderEmpty(movieDetails, "Unable to load movie details.");
     renderEmpty(scheduleList, "Unable to load showtimes.");

@@ -1,5 +1,8 @@
 import { api } from "./api.js";
 import { renderEmpty, renderLoading, showToast, escapeHtml } from "./ui.js";
+import { api } from "./api.js";
+import { parseDurationToMinutes, formatRuntime } from "./format.js"; // Add this
+import { filterBookableSchedules } from "./schedules-util.js"; // Add this
 
 // ─── Element lookups ───
 const moviesGrid = document.getElementById("moviesGrid");
@@ -389,6 +392,7 @@ async function loadMovies() {
     renderFeatured();
 
     renderMovies(allMovies);
+    populateQuickBookingMovies();
   } catch (error) {
     renderEmpty(moviesGrid, "Unable to load movies right now.");
     // FIX #4: carousel error state
@@ -401,5 +405,114 @@ async function loadMovies() {
 
 movieSearch?.addEventListener("input", applySearch);
 // FIX #3: removed dead `refreshMoviesBtn` listener (undeclared identifier → ReferenceError)
+
+// ═══════════════════════════════════════════════════════════════
+//  Quick Booking Bar
+// ═══════════════════════════════════════════════════════════════
+const qbMovie = document.getElementById("qbMovie");
+const qbDate = document.getElementById("qbDate");
+const qbTime = document.getElementById("qbTime");
+const qbSubmit = document.getElementById("qbSubmit");
+
+let qbSchedules = [];
+
+function populateQuickBookingMovies() {
+  if (!qbMovie) return;
+  qbMovie.innerHTML =
+    `<option value="">Select a movie...</option>` +
+    allMovies
+      .map(
+        (m) =>
+          `<option value="${m.id}">${escapeHtml(getMovieTitle(m))}</option>`,
+      )
+      .join("");
+}
+
+qbMovie?.addEventListener("change", async (e) => {
+  const movieId = e.target.value;
+  qbDate.innerHTML = `<option value="">Select a date...</option>`;
+  qbTime.innerHTML = `<option value="">Select a time...</option>`;
+  qbDate.disabled = true;
+  qbTime.disabled = true;
+  qbSubmit.disabled = true;
+  qbSchedules = [];
+
+  if (!movieId) return;
+
+  try {
+    qbDate.innerHTML = `<option value="">Loading dates...</option>`;
+    qbDate.disabled = false;
+
+    const schedules = await api.get(`/api/schedules/movie/${movieId}`);
+    qbSchedules = filterBookableSchedules(schedules);
+
+    if (!qbSchedules.length) {
+      qbDate.innerHTML = `<option value="">No upcoming showtimes</option>`;
+      qbDate.disabled = true;
+      return;
+    }
+
+    // Group by date string (YYYY-MM-DD)
+    const dates = [
+      ...new Set(qbSchedules.map((s) => s.startTime.split("T")[0])),
+    ];
+
+    // Format date labels (e.g., "Mon, Dec 9")
+    qbDate.innerHTML =
+      `<option value="">Select a date...</option>` +
+      dates
+        .map((d) => {
+          const dateObj = new Date(d + "T00:00:00");
+          const label = dateObj.toLocaleDateString("en-US", {
+            weekday: "short",
+            month: "short",
+            day: "numeric",
+          });
+          return `<option value="${d}">${label}</option>`;
+        })
+        .join("");
+  } catch (err) {
+    qbDate.innerHTML = `<option value="">Error loading</option>`;
+    showToast("Failed to load showtimes.", "error");
+  }
+});
+
+qbDate?.addEventListener("change", (e) => {
+  const dateVal = e.target.value;
+  qbTime.innerHTML = `<option value="">Select a time...</option>`;
+  qbSubmit.disabled = true;
+
+  if (!dateVal) {
+    qbTime.disabled = true;
+    return;
+  }
+
+  const timesForDate = qbSchedules.filter((s) =>
+    s.startTime.startsWith(dateVal),
+  );
+  qbTime.disabled = false;
+
+  qbTime.innerHTML =
+    `<option value="">Select a time...</option>` +
+    timesForDate
+      .map((s) => {
+        const timeStr = s.startTime.split("T")[1].substring(0, 5); // "14:00"
+        const priceStr = s.price ? ` - $${s.price}` : "";
+        return `<option value="${s.id}">${timeStr}${priceStr}</option>`;
+      })
+      .join("");
+});
+
+qbTime?.addEventListener("change", (e) => {
+  qbSubmit.disabled = !e.target.value;
+});
+
+qbSubmit?.addEventListener("click", () => {
+  const movieId = qbMovie.value;
+  const scheduleId = qbTime.value;
+  if (movieId && scheduleId) {
+    window.location.href = `movie-details.html?id=${movieId}&scheduleId=${scheduleId}`;
+  }
+});
 
 loadMovies();
