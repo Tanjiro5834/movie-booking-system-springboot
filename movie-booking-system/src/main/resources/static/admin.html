@@ -180,12 +180,17 @@
 
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                 <div>
-                  <label for="movieGenre" class="field-label">Genre</label>
+                  <label for="movieScoreRating" class="field-label"
+                    >Score (0–10)</label
+                  >
                   <input
-                    id="movieGenre"
+                    id="movieScoreRating"
                     class="field-input"
-                    type="text"
-                    placeholder="Action, Sci-Fi, Drama..."
+                    type="number"
+                    min="0"
+                    max="10"
+                    step="0.1"
+                    placeholder="e.g. 8.9"
                   />
                 </div>
 
@@ -199,6 +204,28 @@
                     type="date"
                   />
                 </div>
+              </div>
+
+              <div>
+                <label for="movieGenre" class="field-label">Genre</label>
+                <input
+                  id="movieGenre"
+                  class="field-input"
+                  type="text"
+                  placeholder="Action, Sci-Fi, Drama..."
+                />
+              </div>
+
+              <div>
+                <label for="movieTrailerUrl" class="field-label"
+                  >YouTube Trailer URL</label
+                >
+                <input
+                  id="movieTrailerUrl"
+                  class="field-input"
+                  type="url"
+                  placeholder="https://www.youtube.com/watch?v=..."
+                />
               </div>
 
               <div>
@@ -233,6 +260,21 @@
                     Portrait poster preview (2:3)
                   </span>
                 </div>
+              </div>
+
+              <!-- Casts Builder -->
+              <div class="space-y-2.5 pt-1">
+                <div class="flex items-center justify-between gap-2">
+                  <label class="field-label mb-0">Cast Members</label>
+                  <button
+                    type="button"
+                    id="addCastRowBtn"
+                    class="secondary-btn text-xs py-1 px-2.5"
+                  >
+                    + Add Cast
+                  </button>
+                </div>
+                <div id="movieCastRows" class="space-y-2.5"></div>
               </div>
 
               <div class="flex flex-wrap gap-2.5 pt-2">

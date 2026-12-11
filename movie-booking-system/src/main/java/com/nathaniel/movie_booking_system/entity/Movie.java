@@ -5,6 +5,8 @@ import lombok.*;
 
 import java.time.Duration;
 import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.List;
 
 @Entity
 @Table(name = "movies")
@@ -35,11 +37,27 @@ public class Movie {
     private LocalDate releaseDate;
 
     @Column(length = 20)
-    private String rating;
+    private String rating; // e.g. "PG-13"
+
+    @Column(name = "score_rating")
+    private Double scoreRating; // e.g. 8.7
+
+    @Column(name = "trailer_url", length = 500)
+    private String trailerUrl;
 
     @Column(name = "poster_url", length = 500)
     private String posterUrl;
 
     @Column(nullable = false)
     private boolean active;
+
+    @Transient
+    public Long getRunningTimeMinutes() {
+        return duration != null ? duration.toMinutes() : null;
+    }
+
+    @OneToMany(mappedBy = "movie", cascade = CascadeType.ALL, orphanRemoval = true)
+    @OrderBy("displayOrder ASC NULLS LAST, id ASC")
+    @Builder.Default
+    private List<MovieCast> casts = new ArrayList<>();
 }

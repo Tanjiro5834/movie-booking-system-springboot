@@ -16,7 +16,7 @@ import com.nathaniel.movie_booking_system.repository.MovieRepository;
 import com.nathaniel.movie_booking_system.repository.ScheduleRepository;
 import com.nathaniel.movie_booking_system.util.ObjectGetter;
 
-import jakarta.transaction.Transactional;
+import org.springframework.transaction.annotation.Transactional;
 import lombok.RequiredArgsConstructor;
 
 @Service
@@ -86,6 +86,7 @@ public class ScheduleService {
                 .collect(Collectors.toList());
     }
 
+    @Transactional(readOnly = true)
     public List<ScheduleResponse> getSchedulesByMovieId(Long movieId) {
         return scheduleRepository.getSchedulesByMovieId(movieId)
                 .stream()
@@ -93,6 +94,7 @@ public class ScheduleService {
                 .collect(Collectors.toList());
     }
 
+    @Transactional(readOnly = true)
     public List<ScheduleResponse> getSchedulesByDate(LocalDate date) {
         return scheduleRepository.getSchedulesByDate(date)
                 .stream()

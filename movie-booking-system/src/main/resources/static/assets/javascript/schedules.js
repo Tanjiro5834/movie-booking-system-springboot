@@ -15,6 +15,10 @@ const params = new URLSearchParams(window.location.search);
 const movieId = params.get("id");
 
 const movieDetails = document.getElementById("movieDetails");
+const movieTrailerSection = document.getElementById("movieTrailerSection");
+const movieTrailerContainer = document.getElementById("movieTrailerContainer");
+const movieCastSection = document.getElementById("movieCastSection");
+const movieCastGrid = document.getElementById("movieCastGrid");
 const scheduleList = document.getElementById("scheduleList");
 const seatsContainer = document.getElementById("seats");
 const seatSelectionNotice = document.getElementById("seatSelectionNotice");
@@ -40,8 +44,54 @@ function getSeatLabel(seat) {
   return `${row}${number}`;
 }
 
-// ❌ DELETED the duplicate parseDurationToMinutes here
-// ❌ DELETED the duplicate formatRuntime here
+function isSafeHttpUrl(url) {
+  if (!url) return false;
+  try {
+    const parsed = new URL(String(url).trim());
+    return parsed.protocol === "http:" || parsed.protocol === "https:";
+  } catch {
+    return false;
+  }
+}
+
+function getYouTubeEmbedUrl(url) {
+  if (!isSafeHttpUrl(url)) return null;
+  try {
+    const parsed = new URL(String(url).trim());
+    const host = parsed.hostname.replace(/^www\./, "").toLowerCase();
+
+    let videoId = null;
+    if (host === "youtu.be") {
+      videoId = parsed.pathname.split("/").filter(Boolean)[0] || null;
+    } else if (host === "youtube.com" || host === "m.youtube.com") {
+      if (parsed.pathname === "/watch") {
+        videoId = parsed.searchParams.get("v");
+      } else if (
+        parsed.pathname.startsWith("/embed/") ||
+        parsed.pathname.startsWith("/shorts/") ||
+        parsed.pathname.startsWith("/v/")
+      ) {
+        videoId = parsed.pathname.split("/")[2] || null;
+      }
+    }
+
+    if (!videoId || !/^[a-zA-Z0-9_-]{6,20}$/.test(videoId)) {
+      return null;
+    }
+    return `https://www.youtube.com/embed/${videoId}`;
+  } catch {
+    return null;
+  }
+}
+
+function formatScoreRating(scoreRating) {
+  if (scoreRating === null || scoreRating === undefined || scoreRating === "") {
+    return null;
+  }
+  const num = Number(scoreRating);
+  if (Number.isNaN(num)) return null;
+  return `★ ${num.toFixed(1)}/10`;
+}
 
 function renderMovieBannerDetails(container, movie) {
   const title = escapeHtml(movie?.title || "Untitled Movie");
@@ -50,17 +100,23 @@ function renderMovieBannerDetails(container, movie) {
   );
   const genre = escapeHtml(movie?.genre || "General");
   const rating = escapeHtml(movie?.rating || "Unrated");
+  const scoreBadge = formatScoreRating(movie?.scoreRating);
   const releaseDate = escapeHtml(movie?.releaseDate || "TBA");
   const runtime = escapeHtml(
     formatRuntime(parseDurationToMinutes(movie?.duration)),
   );
   const posterUrl = String(movie?.posterUrl ?? "").trim();
 
-  const posterHtml = posterUrl
+  const posterHtml = isSafeHttpUrl(posterUrl)
     ? `<img src="${escapeHtml(posterUrl)}" alt="${title}" class="w-36 sm:w-44 aspect-[2/3] object-cover rounded-xl border border-[var(--border)] shrink-0" />`
     : `<div class="w-36 sm:w-44 aspect-[2/3] rounded-xl border border-[var(--border)] bg-[var(--surface-muted)] flex items-center justify-center text-xs text-[var(--text-subtle)] shrink-0 text-center p-4">No Poster Available</div>`;
 
-  const metaParts = [rating, genre, runtime]
+  const metaItems = [
+    rating,
+    scoreBadge ? escapeHtml(scoreBadge) : null,
+    genre,
+    runtime,
+  ]
     .filter(Boolean)
     .map(
       (item) =>
@@ -76,7 +132,7 @@ function renderMovieBannerDetails(container, movie) {
           <span class="status-badge ${getStatusClass(movie?.active ? "active" : "inactive")}">
             ${movie?.active ? "Now Showing" : "Unavailable"}
           </span>
-          ${metaParts}
+          ${metaItems}
         </div>
         <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight">${title}</h1>
         <p class="mt-3 text-sm sm:text-base text-[var(--text-muted)] leading-relaxed">${description}</p>
@@ -86,6 +142,92 @@ function renderMovieBannerDetails(container, movie) {
       </div>
     </div>
   `;
+}
+
+function renderMovieTrailer(movie) {
+  if (!movieTrailerSection || !movieTrailerContainer) return;
+
+  const rawUrl = String(movie?.trailerUrl ?? "").trim();
+  if (!rawUrl) {
+    movieTrailerSection.classList.add("hidden");
+    movieTrailerContainer.innerHTML = "";
+    return;
+  }
+
+  const embedUrl = getYouTubeEmbedUrl(rawUrl);
+  movieTrailerSection.classList.remove("hidden");
+
+  if (embedUrl) {
+    movieTrailerContainer.innerHTML = `
+      <iframe
+        src="${escapeHtml(embedUrl)}"
+        title="${escapeHtml(movie?.title || "Movie")} Trailer"
+        class="w-full h-full"
+        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+        allowfullscreen
+      ></iframe>
+    `;
+  } else if (isSafeHttpUrl(rawUrl)) {
+    movieTrailerContainer.innerHTML = `
+      <div class="w-full h-full flex flex-col items-center justify-center gap-3 p-6 text-center bg-[var(--surface-muted)]">
+        <p class="text-sm text-[var(--text-muted)]">Watch the official trailer on YouTube.</p>
+        <a
+          href="${escapeHtml(rawUrl)}"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="primary-btn"
+        >
+          Open Trailer on YouTube
+        </a>
+      </div>
+    `;
+  } else {
+    movieTrailerSection.classList.add("hidden");
+    movieTrailerContainer.innerHTML = "";
+  }
+}
+
+function renderMovieCasts(movie) {
+  if (!movieCastSection || !movieCastGrid) return;
+
+  const casts = Array.isArray(movie?.casts) ? movie.casts : [];
+  if (!casts.length) {
+    movieCastSection.classList.add("hidden");
+    movieCastGrid.innerHTML = "";
+    return;
+  }
+
+  movieCastSection.classList.remove("hidden");
+  movieCastGrid.innerHTML = casts
+    .map((cast) => {
+      const actorName = escapeHtml(cast?.actorName || "Unknown Actor");
+      const characterRole = escapeHtml(cast?.characterRole || "Cast Member");
+      const photoUrl = String(cast?.photoUrl ?? "").trim();
+
+      const photoHtml = isSafeHttpUrl(photoUrl)
+        ? `<img
+            src="${escapeHtml(photoUrl)}"
+            alt="${actorName}"
+            loading="lazy"
+            class="w-full aspect-square object-cover rounded-lg border border-[var(--border)] bg-[var(--surface-muted)]"
+            onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
+          />
+          <div class="w-full aspect-square rounded-lg border border-[var(--border)] bg-[var(--surface-muted)] hidden items-center justify-center text-xs text-[var(--text-subtle)] p-3 text-center">
+            No Photo
+          </div>`
+        : `<div class="w-full aspect-square rounded-lg border border-[var(--border)] bg-[var(--surface-muted)] flex items-center justify-center text-xs text-[var(--text-subtle)] p-3 text-center">
+            No Photo
+          </div>`;
+
+      return `
+        <article class="rounded-xl border border-[var(--border)] p-3 bg-[var(--surface)] flex flex-col">
+          ${photoHtml}
+          <h3 class="mt-3 text-sm sm:text-base font-bold leading-snug">${actorName}</h3>
+          <p class="mt-0.5 text-xs sm:text-sm text-[var(--text-muted)]">${characterRole}</p>
+        </article>
+      `;
+    })
+    .join("");
 }
 
 function formatScheduleText(schedule) {
@@ -164,49 +306,6 @@ seatZoomResetBtn?.addEventListener("click", () => {
   applySeatZoom();
 });
 
-function splitRowIntoSections(rowSeats) {
-  const sorted = [...rowSeats].sort((a, b) => {
-    const numA = Number(a?.number ?? a?.seatNumber ?? 0);
-    const numB = Number(b?.number ?? b?.seatNumber ?? 0);
-    if (!Number.isNaN(numA) && !Number.isNaN(numB) && numA !== numB) {
-      return numA - numB;
-    }
-    return String(a?.number ?? a?.seatNumber ?? "").localeCompare(
-      String(b?.number ?? b?.seatNumber ?? ""),
-    );
-  });
-
-  if (sorted.length < 8) {
-    return { left: [], center: sorted, right: [] };
-  }
-
-  const sideSize = Math.max(2, Math.floor(sorted.length * 0.18));
-  const left = sorted.slice(0, sideSize);
-  const right = sorted.slice(sorted.length - sideSize);
-  const center = sorted.slice(sideSize, sorted.length - sideSize);
-
-  return { left, center, right };
-}
-
-function renderSeatButton(seat) {
-  const seatId = seat?.id;
-  const label = getSeatLabel(seat);
-  const isBooked = bookedSeatIds.includes(seatId);
-  const isSelected = selectedSeatIds.includes(seatId);
-
-  return `
-    <button
-      type="button"
-      class="seat-tile ${isBooked ? "is-booked" : ""} ${isSelected ? "is-selected" : ""}"
-      data-seat-id="${seatId}"
-      title="${escapeHtml(label)}${isBooked ? " (Unavailable)" : isSelected ? " (Selected)" : " (Available)"}"
-      ${isBooked ? "disabled" : ""}
-    >
-      ${escapeHtml(label)}
-    </button>
-  `;
-}
-
 function renderSeats() {
   if (!activeSeats.length) {
     return renderEmpty(
@@ -256,18 +355,19 @@ async function loadPageData() {
     ]);
 
     renderMovieBannerDetails(movieDetails, movie);
+    renderMovieTrailer(movie);
+    renderMovieCasts(movie);
 
     const validSchedules = filterBookableSchedules(schedules);
     renderSchedules(validSchedules);
 
-    // Handle preselection from Quick Booking Bar
     const preselectId = params.get("scheduleId");
     if (preselectId) {
       const btn = scheduleList.querySelector(
         `.schedule-select-btn[data-schedule-id="${CSS.escape(preselectId)}"]`,
       );
       if (btn) {
-        btn.click(); // Triggers the existing click handler to load seats
+        btn.click();
       }
     }
   } catch (error) {

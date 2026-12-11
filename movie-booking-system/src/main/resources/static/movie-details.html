@@ -32,6 +32,40 @@
     >
       <section id="movieDetails" class="panel p-5 sm:p-8"></section>
 
+      <section id="movieTrailerSection" class="panel p-5 sm:p-8 hidden">
+        <div class="mb-4">
+          <p
+            class="text-xs font-semibold uppercase tracking-wider text-[var(--text-subtle)]"
+          >
+            Official Preview
+          </p>
+          <h2 class="text-xl sm:text-2xl font-bold tracking-tight mt-0.5">
+            Trailer
+          </h2>
+        </div>
+        <div
+          id="movieTrailerContainer"
+          class="aspect-video w-full overflow-hidden rounded-lg border border-[var(--border)]"
+        ></div>
+      </section>
+
+      <section id="movieCastSection" class="panel p-5 sm:p-8 hidden">
+        <div class="mb-5">
+          <p
+            class="text-xs font-semibold uppercase tracking-wider text-[var(--text-subtle)]"
+          >
+            Starring
+          </p>
+          <h2 class="text-xl sm:text-2xl font-bold tracking-tight mt-0.5">
+            Cast
+          </h2>
+        </div>
+        <div
+          id="movieCastGrid"
+          class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4"
+        ></div>
+      </section>
+
       <section class="panel p-5 sm:p-8">
         <div class="mb-5">
           <p

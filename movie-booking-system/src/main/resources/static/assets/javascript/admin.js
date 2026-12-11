@@ -17,9 +17,14 @@ const movieDurationMinutesInput = document.getElementById(
   "movieDurationMinutes",
 );
 const movieRatingInput = document.getElementById("movieRating");
+const movieScoreRatingInput = document.getElementById("movieScoreRating");
 const movieGenreInput = document.getElementById("movieGenre");
 const movieReleaseDateInput = document.getElementById("movieReleaseDate");
+const movieTrailerUrlInput = document.getElementById("movieTrailerUrl");
 const moviePosterUrlInput = document.getElementById("moviePosterUrl");
+
+const movieCastRows = document.getElementById("movieCastRows");
+const addCastRowBtn = document.getElementById("addCastRowBtn");
 
 const moviePosterPreview = document.getElementById("moviePosterPreview");
 const moviePosterPlaceholder = document.getElementById(
@@ -56,6 +61,21 @@ function getMovieGenre(movie) {
 
 function getMovieRating(movie) {
   return movie?.rating ?? "";
+}
+
+function getMovieScoreRating(movie) {
+  if (
+    movie?.scoreRating === null ||
+    movie?.scoreRating === undefined ||
+    movie?.scoreRating === ""
+  ) {
+    return "";
+  }
+  return String(movie.scoreRating);
+}
+
+function getMovieTrailerUrl(movie) {
+  return String(movie?.trailerUrl ?? "").trim();
 }
 
 function getMovieReleaseDate(movie) {
@@ -111,14 +131,98 @@ function toIsoDurationMinutes(minutes) {
   return `PT${mins}M`;
 }
 
+function createCastRowElement(cast = {}) {
+  const row = document.createElement("div");
+  row.className =
+    "cast-row rounded-xl border border-[var(--border)] bg-[var(--surface)] p-3 space-y-2";
+
+  row.innerHTML = `
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+      <input
+        type="text"
+        class="field-input cast-actor-input"
+        placeholder="Actor name (e.g. Robert Downey Jr.)"
+        value="${escapeHtml(cast?.actorName ?? "")}"
+      />
+      <input
+        type="text"
+        class="field-input cast-role-input"
+        placeholder="Role (e.g. Doctor Doom)"
+        value="${escapeHtml(cast?.characterRole ?? "")}"
+      />
+    </div>
+    <div class="flex items-center gap-2">
+      <input
+        type="url"
+        class="field-input cast-photo-input flex-1"
+        placeholder="Photo URL (https://...)"
+        value="${escapeHtml(cast?.photoUrl ?? "")}"
+      />
+      <button
+        type="button"
+        class="secondary-btn text-xs py-2 px-2.5 cast-remove-btn shrink-0"
+        title="Remove cast"
+      >
+        Remove
+      </button>
+    </div>
+  `;
+
+  row.querySelector(".cast-remove-btn")?.addEventListener("click", () => {
+    row.remove();
+  });
+
+  return row;
+}
+
+function setCastRows(casts = []) {
+  if (!movieCastRows) return;
+  movieCastRows.innerHTML = "";
+  const list = Array.isArray(casts) ? casts : [];
+  list.forEach((cast) => {
+    movieCastRows.appendChild(createCastRowElement(cast));
+  });
+}
+
+function collectCastPayload() {
+  if (!movieCastRows) return [];
+  const rows = [...movieCastRows.querySelectorAll(".cast-row")];
+  const casts = [];
+
+  rows.forEach((row, index) => {
+    const actorName =
+      row.querySelector(".cast-actor-input")?.value?.trim() || "";
+    const characterRole =
+      row.querySelector(".cast-role-input")?.value?.trim() || "";
+    const photoUrl =
+      row.querySelector(".cast-photo-input")?.value?.trim() || "";
+
+    if (!actorName && !characterRole && !photoUrl) {
+      return;
+    }
+
+    casts.push({
+      actorName,
+      characterRole,
+      photoUrl: photoUrl || null,
+      displayOrder: index + 1,
+    });
+  });
+
+  return casts;
+}
+
+addCastRowBtn?.addEventListener("click", () => {
+  movieCastRows?.appendChild(createCastRowElement());
+});
+
 function updatePosterPreview(url) {
   const cleanUrl = String(url ?? "").trim();
   if (!cleanUrl) {
     moviePosterPreview.removeAttribute("src");
     moviePosterPreview.classList.add("hidden");
     moviePosterPlaceholder.classList.remove("hidden");
-    moviePosterPlaceholder.textContent =
-      "Poster / banner preview will appear here";
+    moviePosterPlaceholder.textContent = "Portrait poster preview (2:3)";
     return;
   }
 
@@ -140,6 +244,9 @@ moviePosterPreview?.addEventListener("error", () => {
 function resetMovieForm() {
   movieForm.reset();
   movieIdInput.value = "";
+  if (movieScoreRatingInput) movieScoreRatingInput.value = "";
+  if (movieTrailerUrlInput) movieTrailerUrlInput.value = "";
+  setCastRows([]);
   movieFormTitle.textContent = "Add Movie";
   movieFormModeBadge.textContent = "New";
   movieFormModeBadge.className = "status-badge status-active";
@@ -154,9 +261,16 @@ function fillMovieForm(movie) {
   movieDescriptionInput.value = getMovieDescription(movie);
   movieDurationMinutesInput.value = mins > 0 ? String(mins) : "";
   movieRatingInput.value = getMovieRating(movie);
+  if (movieScoreRatingInput) {
+    movieScoreRatingInput.value = getMovieScoreRating(movie);
+  }
   movieGenreInput.value = getMovieGenre(movie);
   movieReleaseDateInput.value = getMovieReleaseDate(movie);
+  if (movieTrailerUrlInput) {
+    movieTrailerUrlInput.value = getMovieTrailerUrl(movie);
+  }
   moviePosterUrlInput.value = getMoviePosterUrl(movie);
+  setCastRows(movie?.casts || []);
 
   updatePosterPreview(getMoviePosterUrl(movie));
 
@@ -176,15 +290,23 @@ function buildMoviePayload() {
     ? moviesState.find((item) => Number(item.id) === Number(movieIdInput.value))
     : null;
 
+  const rawScore = movieScoreRatingInput?.value?.trim();
+  const parsedScore =
+    rawScore !== undefined && rawScore !== "" ? Number(rawScore) : null;
+
   return {
     title: movieTitleInput.value.trim(),
     description: movieDescriptionInput.value.trim() || null,
     duration: toIsoDurationMinutes(minutes),
     rating: movieRatingInput.value.trim() || null,
+    scoreRating:
+      parsedScore !== null && !Number.isNaN(parsedScore) ? parsedScore : null,
+    trailerUrl: movieTrailerUrlInput?.value?.trim() || null,
     genre: movieGenreInput.value.trim() || null,
     releaseDate: movieReleaseDateInput.value.trim() || null,
     posterUrl: moviePosterUrlInput.value.trim() || null,
     active: existingMovie ? Boolean(existingMovie.active) : true,
+    casts: collectCastPayload(),
   };
 }
 
@@ -195,12 +317,18 @@ function movieTemplate(movie) {
   );
   const genre = escapeHtml(getMovieGenre(movie) || "Unspecified");
   const rating = escapeHtml(getMovieRating(movie) || "Unrated");
+  const score = getMovieScoreRating(movie);
+  const scoreBadge =
+    score !== ""
+      ? `<span class="status-badge status-active">★ ${escapeHtml(score)}/10</span>`
+      : "";
   const releaseDate = escapeHtml(getMovieReleaseDate(movie) || "N/A");
   const posterUrl = getMoviePosterUrl(movie);
   const runtimeLabel = escapeHtml(
     formatRuntime(parseDurationToMinutes(movie?.duration)),
   );
   const active = isMovieActive(movie);
+  const castCount = Array.isArray(movie?.casts) ? movie.casts.length : 0;
 
   const bannerHtml = posterUrl
     ? `<img src="${escapeHtml(posterUrl)}" alt="${title}" class="w-24 sm:w-28 aspect-[2/3] object-cover rounded-xl border border-[var(--border)] shrink-0" />`
@@ -220,6 +348,8 @@ function movieTemplate(movie) {
                   ${active ? "Showing" : "Hidden"}
                 </span>
                 <span class="status-badge status-pending">${rating}</span>
+                ${scoreBadge}
+                ${castCount > 0 ? `<span class="text-xs font-medium text-[var(--text-muted)]">${castCount} cast</span>` : ""}
               </div>
               <p class="text-sm text-[var(--text-muted)] mt-2 line-clamp-2">${description}</p>
             </div>
@@ -428,6 +558,17 @@ movieForm?.addEventListener("submit", async (event) => {
   }
 
   const payload = buildMoviePayload();
+  const incompleteCast = payload.casts.find(
+    (c) => !c.actorName || !c.characterRole,
+  );
+  if (incompleteCast) {
+    showToast(
+      "Please enter both actor name and role for each added cast row.",
+      "error",
+    );
+    return;
+  }
+
   const movieId = movieIdInput.value.trim();
 
   try {
