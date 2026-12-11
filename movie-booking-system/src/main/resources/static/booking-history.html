@@ -34,24 +34,29 @@
           My Bookings
         </h1>
         <p class="text-sm sm:text-base text-[var(--text-muted)] mt-2">
-          Enter the email address you used during checkout to view your tickets.
+          Enter the email address you used during checkout to view all your
+          tickets.
         </p>
 
-        <div class="mt-6 flex flex-col sm:flex-row gap-3">
+        <form
+          id="lookupBookingForm"
+          class="mt-6 flex flex-col sm:flex-row gap-3"
+        >
           <input
             id="emailInput"
             type="email"
             placeholder="you@example.com"
             class="field-input flex-1"
+            required
           />
           <button
             id="searchHistoryBtn"
-            type="button"
+            type="submit"
             class="primary-btn sm:w-auto"
           >
             Find Tickets
           </button>
-        </div>
+        </form>
       </section>
 
       <section class="mt-6 sm:mt-8">

@@ -21,6 +21,7 @@ import com.nathaniel.movie_booking_system.enums.BookingStatus;
 import com.nathaniel.movie_booking_system.repository.BookingRepository;
 import com.nathaniel.movie_booking_system.repository.ScheduleRepository;
 import com.nathaniel.movie_booking_system.repository.SeatRepository;
+import com.nathaniel.movie_booking_system.util.ObjectGetter;
 
 import lombok.RequiredArgsConstructor;
 
@@ -33,7 +34,7 @@ public class BookingService {
     private final SeatRepository seatRepository;
 
     @Transactional
-    public BookingResponse createBooking(BookingRequest request) {
+    public List<BookingResponse> createBooking(BookingRequest request) {
         String email = request.resolvedEmail();
         if (email == null || email.isBlank()) {
             throw new IllegalArgumentException("Customer email is required.");
@@ -95,7 +96,9 @@ public class BookingService {
             savedBookings.add(bookingRepository.save(newBooking));
         }
 
-        return convertToResponse(savedBookings.get(0));
+        return savedBookings.stream()
+                .map(this::convertToResponse)
+                .collect(Collectors.toList());
     }
 
     public BookingResponse getBookingById(Long id) {
@@ -151,6 +154,31 @@ public class BookingService {
     public Booking getBooking(Long id) {
         return bookingRepository.findById(id)
                 .orElseThrow(() -> new IllegalArgumentException("Booking not found"));
+    }
+
+    @Transactional(readOnly = true)
+    public BookingResponse lookupCustomerBooking(Long bookingId, String email) {
+        if (bookingId == null || email == null || email.trim().isEmpty()) {
+            throw new IllegalArgumentException("Booking ID and email are required.");
+        }
+
+        Booking booking = ObjectGetter.findByIdOrThrow(bookingRepository, bookingId, "Booking");
+        String normalizedInput = email.trim().toLowerCase();
+        String storedEmail = booking.getCustomerEmail() != null
+                ? booking.getCustomerEmail().trim().toLowerCase()
+                : "";
+
+        if (!storedEmail.equals(normalizedInput)) {
+            throw new IllegalArgumentException("No matching booking found for the provided reference and email.");
+        }
+
+        return convertToResponse(booking);
+    }
+
+    @Transactional
+    public void cancelCustomerBooking(Long bookingId, String email) {
+        BookingResponse verified = lookupCustomerBooking(bookingId, email);
+        cancelBooking(verified.getId());
     }
 
     private BookingResponse convertToResponse(Booking booking) {

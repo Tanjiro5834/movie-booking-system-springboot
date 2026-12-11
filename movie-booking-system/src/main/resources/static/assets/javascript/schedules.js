@@ -108,7 +108,7 @@ function renderMovieBannerDetails(container, movie) {
   const posterUrl = String(movie?.posterUrl ?? "").trim();
 
   const posterHtml = isSafeHttpUrl(posterUrl)
-    ? `<img src="${escapeHtml(posterUrl)}" alt="${title}" class="w-36 sm:w-44 aspect-[2/3] object-cover rounded-xl border border-[var(--border)] shrink-0" />`
+    ? `<img src="${escapeHtml(posterUrl)}" alt="${title}" referrerpolicy="no-referrer" class="w-36 sm:w-44 aspect-[2/3] object-cover rounded-xl border border-[var(--border)] shrink-0" />`
     : `<div class="w-36 sm:w-44 aspect-[2/3] rounded-xl border border-[var(--border)] bg-[var(--surface-muted)] flex items-center justify-center text-xs text-[var(--text-subtle)] shrink-0 text-center p-4">No Poster Available</div>`;
 
   const metaItems = [
@@ -209,6 +209,7 @@ function renderMovieCasts(movie) {
             src="${escapeHtml(photoUrl)}"
             alt="${actorName}"
             loading="lazy"
+            referrerpolicy="no-referrer"
             class="w-full aspect-square object-cover rounded-lg border border-[var(--border)] bg-[var(--surface-muted)]"
             onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
           />
@@ -338,6 +339,51 @@ async function loadSeatsForSchedule(scheduleId) {
   }
 }
 
+function renderBookingConfirmation(bookings) {
+  if (!Array.isArray(bookings) || !bookings.length) return;
+
+  const summaryItems = bookings
+    .map((item) => {
+      const id = escapeHtml(item?.id ?? "—");
+      const seat = escapeHtml(item?.seatLabel ?? "N/A");
+      const amount = escapeHtml(Number(item?.amount ?? 0).toFixed(2));
+      return `<li class="flex items-center justify-between gap-2 text-xs sm:text-sm py-1 border-b border-[var(--border)] last:border-b-0">
+        <span class="font-semibold">Booking #${id}</span>
+        <span class="text-[var(--text-muted)]">Seat ${seat} • ₱${amount}</span>
+      </li>`;
+    })
+    .join("");
+
+  const idsText = bookings
+    .map((item) => `#${item?.id}`)
+    .filter(Boolean)
+    .join(", ");
+
+  showToast(
+    `Reservation confirmed (${idsText}). Save your Booking # to view in My Bookings.`,
+  );
+
+  const existingBanner = document.getElementById("bookingConfirmationBanner");
+  if (existingBanner) existingBanner.remove();
+
+  const banner = document.createElement("div");
+  banner.id = "bookingConfirmationBanner";
+  banner.className =
+    "mt-4 rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4 space-y-2.5";
+  banner.innerHTML = `
+    <div class="flex items-center justify-between gap-2">
+      <p class="text-sm font-bold">Reservation Confirmed (${bookings.length} ${bookings.length === 1 ? "Ticket" : "Tickets"})</p>
+      <a href="booking-history.html" class="nav-pill text-xs">My Bookings</a>
+    </div>
+    <p class="text-xs text-[var(--text-muted)]">
+      Keep your Booking # and email address handy to look up or cancel a ticket later.
+    </p>
+    <ul class="divide-y divide-[var(--border)]">${summaryItems}</ul>
+  `;
+
+  bookingForm?.parentElement?.appendChild(banner);
+}
+
 async function loadPageData() {
   if (!movieId) {
     renderEmpty(movieDetails, "No movie selected.");
@@ -420,17 +466,17 @@ bookingForm?.addEventListener("submit", async (event) => {
       bookBtn.textContent = "Reserving Seats...";
     }
 
-    const booking = await api.post("/api/bookings", bookingRequest);
+    const created = await api.post("/api/bookings", bookingRequest);
+    const createdBookings = Array.isArray(created)
+      ? created
+      : created
+        ? [created]
+        : [];
 
-    showToast("Reservation confirmed.");
     selectedSeatIds = [];
     selectedSeatsText.textContent = "0";
 
-    if (booking?.id != null) {
-      window.location.href = `booking-history.html?email=${encodeURIComponent(customerEmail || "")}`;
-      return;
-    }
-
+    renderBookingConfirmation(createdBookings);
     await loadSeatsForSchedule(selectedScheduleId);
   } catch (error) {
     showToast(error.message || "Failed to complete reservation.", "error");
